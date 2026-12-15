@@ -1,0 +1,17 @@
+.env
+ats.db*
+uploads/
+__pycache__/
+.pytest_cache/
+.secret_key
+backups/
+*.tar.gz
+
+# Public repo: lokal mühit və açarlar heç vaxt yüklənmir
+.venv/
+data/
+*.key
+*.pem
+*.p12
+*.zip
+*.crt

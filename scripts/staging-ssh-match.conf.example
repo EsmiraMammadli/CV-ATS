@@ -1,0 +1,15 @@
+# Owner-reviewed SSH server configuration. Install only with host approval.
+Match User cvats-tunnel
+    AuthenticationMethods publickey
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+    PermitTTY no
+    AllowAgentForwarding no
+    X11Forwarding no
+    AllowStreamLocalForwarding no
+    AllowTcpForwarding local
+    PermitOpen 127.0.0.1:18443
+    PermitTunnel no
+    MaxSessions 0
+    LogLevel VERBOSE
+Match all

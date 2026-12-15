@@ -1,0 +1,33 @@
+# Isolated disposable staging; no production env_file, volumes or public ports.
+services:
+  app:
+    build:
+      context: ..
+    environment:
+      DB_PATH: /data/ats.db
+      UPLOAD_DIR: /data/uploads
+      BACKUP_DIR: /backups
+      BACKUP_ENABLED: '0'
+      ADMIN_PASSWORD: ${STAGING_ADMIN_PASSWORD:?Set a disposable staging password}
+      PUBLIC_BASE_URL: http://localhost:18080
+      AUTO_DECISIONS: '0'
+    ports:
+      - '127.0.0.1:18080:8000'
+    volumes:
+      - staging-data:/data
+      - staging-backups:/backups
+  postgres:
+    image: postgres:16-alpine
+    profiles: ['postgres']
+    environment:
+      POSTGRES_DB: cvats_test
+      POSTGRES_USER: cvats_test
+      POSTGRES_PASSWORD: ${STAGING_POSTGRES_PASSWORD:-disposable-local-only}
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'cvats_test', '-d', 'cvats_test']
+      interval: 5s
+      timeout: 3s
+      retries: 15
+volumes:
+  staging-data:
+  staging-backups:

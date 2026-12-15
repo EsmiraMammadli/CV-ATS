@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Müsahibə vaxtı</title>
+<style>
+:root{--bg:#edf0f4;--panel:#fff;--ink:#17212b;--muted:#5d6a79;--line:#d8dfe7;--accent:#2457c5;--ok:#1f7a55;--ok-soft:#dbf1e6;--bad:#b3372f}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:15px}
+main{max-width:460px;margin:0 auto;padding:40px 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px}
+h1{margin:0 0 6px;font-size:22px}
+.muted{color:var(--muted)}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;font:inherit}
+button{margin-top:16px;cursor:pointer;border:0;border-radius:6px;padding:11px 20px;background:var(--accent);color:#fff;font:inherit;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.err{color:var(--bad);margin-top:10px;font-size:14px}
+.done{background:var(--ok-soft);color:var(--ok);padding:14px 16px;border-radius:8px;font-weight:600;margin-top:12px}
+.hidden{display:none}
+textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;font:inherit;resize:vertical}
+.fin{margin:8px 0;padding:10px 12px;border-radius:8px;background:#fff6e0;border:1px solid #f0d28a;font-size:14px}
+.rs{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:8px;background:#f7f9fc}
+.rs .row{display:flex;gap:8px;flex-wrap:wrap}.rs .row button{margin-top:10px}
+.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main><div class="card">
+  <section id="loading" class="muted">Yüklənir...</section>
+  <section id="open" class="hidden">
+    <h1>Müsahibə vaxtını təsdiqləyin</h1>
+    <p class="muted"><b id="vac"></b><br><span id="meta"></span></p>
+    <p class="muted" id="note"></p>
+    <div id="slots" style="display:grid;gap:8px;margin:12px 0"></div>
+    <div id="finalNote" class="fin hidden">Bu, <b>son təklif olunan vaxtdır</b>: yalnız "Uyğundur" və ya "Uyğun deyil" seçə bilərsiniz. "Uyğun deyil" seçsəniz, müsahibə ləğv olunacaq.<br><span class="muted">This is the final proposed time: please choose Suitable or Not suitable.</span></div>
+    <div id="actions" class="hidden"><button id="yes" type="button">Uyğundur / Suitable</button><button id="no" type="button" style="background:#b3372f">Uyğun deyil / Not suitable</button></div>
+    <div class="err" id="err" role="alert"></div>
+  </section>
+  <section id="booked" class="hidden">
+    <div class="done">Müsahibə vaxtı təsdiqləndi.</div>
+    <p><b id="when"></b></p><p class="muted" id="where"></p>
+    <p>Təqvimə əlavə edin: <a id="g" target="_blank" rel="noopener">Google</a> · <a id="o" target="_blank" rel="noopener">Outlook</a> · <a id="ics">Apple / digər (.ics)</a></p>
+    <p class="muted" style="font-size:13px">Təsdiqlənmiş vaxt dəyişdirilmir. Suallarınız varsa, məktubdakı namizəd portalı linkindən HR-a yazın.<br>The confirmed time cannot be changed; use the candidate portal link in the email for questions.</p>
+  </section>
+  <div id="rsPanel" class="rs hidden" role="group" aria-labelledby="rsTitle">
+    <b id="rsTitle">Sizə uyğun vaxtı bildirin / Tell us when you are available</b>
+    <div class="muted" style="font-size:13px;margin-top:4px">Vaxtı yalnız <b>bir dəfə</b> dəyişmək olar. Ümumən boş olduğunuz günləri və saatları yazın — sistem HR cədvəlində uyğun ilk boş vaxtı tapıb təsdiqləyəcək.<br>You can change the time only once. Describe when you are generally free; we will book the first matching free time.</div>
+    <label for="rsNote">Ümumən boş olduğunuz vaxtlar / When are you generally free?</label>
+    <textarea id="rsNote" rows="4" maxlength="500" required placeholder="Məs: Bazar ertəsi və çərşənbə axşamı 14:00-dan sonra, cümə səhər / e.g. Mon & Tue after 2 pm, Friday morning"></textarea>
+    <div class="muted" id="rsHint" style="font-size:13px;margin-top:6px"></div>
+    <div class="row"><button type="button" id="rsSend">Göndər / Send</button><button type="button" class="sec" id="rsCancel">Ləğv et / Cancel</button></div>
+    <div class="err" id="rsErr" role="alert"></div>
+  </div>
+  <section id="declined" class="hidden"><h1>Cavabınız göndərildi</h1><p class="muted" id="declinedText">HR komandası qeydinizə baxıb sizə son müsahibə vaxtını təklif edəcək. Yeni link emailinizə göndəriləcək.</p></section>
+  <section id="cancelled" class="hidden"><h1>Müsahibə ləğv edildi</h1><p class="muted">Cavabınız üçün təşəkkür edirik. Ətraflı məlumat emailinizə göndərildi. / The interview was cancelled; details were sent to your email.</p></section>
+  <section id="bad" class="hidden"><h1>Link etibarsızdır</h1><p class="muted">Linkin vaxtı bitib, ləğv edilib və ya yanlışdır. HR ilə əlaqə saxlayın.</p></section>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const token=new URLSearchParams(location.search).get("token");
+const WD=["bazar","bazar ertəsi","çərşənbə axşamı","çərşənbə","cümə axşamı","cümə","şənbə"],MO=["yanvar","fevral","mart","aprel","may","iyun","iyul","avqust","sentyabr","oktyabr","noyabr","dekabr"];
+const fmt=s=>{const [d,t]=s.split(" ");const [y,m,dd]=d.split("-").map(Number);return `${dd} ${MO[m-1]} ${y}, ${WD[new Date(y,m-1,dd).getDay()]}, ${t}`};
+function show(id){["loading","open","booked","declined","cancelled","bad"].forEach(x=>$(x).classList.toggle("hidden",x!==id));if(id!=="open")$("rsPanel").classList.add("hidden")}
+function done(j){$("when").textContent=fmt(j.chosen)+" ("+j.tz+")";$("where").textContent=j.location?"Yer/link: "+j.location:"";
+  if(j.calendar){$("g").href=j.calendar.google;$("o").href=j.calendar.outlook}$("ics").href="/api/public/schedule/"+encodeURIComponent(token)+"/ics";show("booked")}
+async function load(){
+  if(!token){show("bad");return}
+  try{const r=await fetch("/api/public/schedule/"+encodeURIComponent(token));if(!r.ok)throw 0;const j=await r.json();
+    if(j.work)W={...W,days:j.work.days,start:j.work.start,end:j.work.end,lunch:j.work.lunch||null};if(Number.isFinite(j.tz_offset_hours))W.off=j.tz_offset_hours;if(j.duration_min)W.dur=j.duration_min;W.tz=j.tz;
+    if(j.status==="booked"){done(j);return}
+    if(j.moved_to&&j.moved_to!==token){location.replace(location.pathname+"?token="+encodeURIComponent(j.moved_to));return}
+    if(j.status==="declined"){$("declinedText").textContent=j.reason==="calendar_busy"
+        ?"Təəssüf ki, seçdiyiniz vaxt HR cədvəlində boş deyil. Qeydinizi nəzərə alaraq sizə son müsahibə vaxtını təklif edəcəyik. / Unfortunately the requested time is not available; we will propose a final time."
+        :"HR komandası qeydinizə baxıb sizə son müsahibə vaxtını təklif edəcək. Yeni link emailinizə göndəriləcək. / HR will propose a final time by email.";show("declined");return}
+    if(j.status==="cancelled"&&j.reason==="no_overlap"){$("cancelled").querySelector("h1").textContent="Uyğun vaxt tapılmadı / No matching time";$("cancelled").querySelector("p").textContent="Qeyd etdiyiniz boş vaxtlar HR cədvəli ilə üst-üstə düşmədi. Ətraflı məlumat emailinizə göndərildi. / Your availability did not overlap with our schedule; details were sent to your email.";show("cancelled");return}
+    if(j.status==="cancelled"&&j.reason==="candidate_declined"){show("cancelled");return}
+    if(j.status!=="open"){show("bad");return}
+    $("finalNote").classList.toggle("hidden",!j.final);
+    S9.final=!!j.final;S9.canReschedule=!!j.can_reschedule;
+    $("vac").textContent=j.vacancy;$("meta").textContent=j.duration_min+" dəqiqə"+(j.location?" · "+j.location:"")+" · vaxtlar "+j.tz+" ilədir";$("note").textContent=j.note||"";
+    if(j.slots.length>1){
+      $("open").querySelector("h1").textContent="Müsahibə vaxtını seçin";
+      $("actions").classList.add("hidden");
+      $("actions").style.display="none";
+
+      $("slots").innerHTML=j.slots.map(s=>`<button ${s.available?"":"disabled"} data-i="${s.i}" style="text-align:left">${esc(fmt(s.local))}${s.available?"":" (dolu)"}</button>`).join("");
+
+      $("slots").onclick=async e=>{
+        const b=e.target.closest("button[data-i]");
+        if(!b||b.disabled)return;
+        if(!confirm("Bu vaxtı seçirsiniz: "+b.textContent+". Təsdiqləyək?"))return;
+
+        const buttons=[...$("slots").querySelectorAll("button")];
+        const previous=buttons.map(x=>x.disabled);
+        buttons.forEach(x=>x.disabled=true);
+        $("err").textContent="";
+
+        try{
+          const rr=await fetch("/api/public/schedule/"+encodeURIComponent(token)+"/book",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({slot:+b.dataset.i})
+          });
+          const jj=await rr.json().catch(()=>({}));
+          if(!rr.ok)throw new Error(jj.detail||"Xəta");
+          await load();
+        }catch(x){
+          $("err").textContent=x.message||"Xəta baş verdi";
+          buttons.forEach((x,i)=>x.disabled=previous[i]);
+        }
+      };
+      show("open");
+      return;
+    }
+
+    $("open").querySelector("h1").textContent="Müsahibə vaxtını təsdiqləyin";
+    $("slots").onclick=null;
+    const one=j.slots[0];
+    if(!one){show("bad");return}
+    $("slots").innerHTML=`<div style="padding:14px;border:1px solid var(--line);border-radius:8px"><b>${esc(fmt(one.local))}</b><div class="muted">${one.available?"Təklif olunan müsahibə vaxtı":"Bu vaxt artıq mövcud deyil"}</div></div>`;
+    $("actions").classList.remove("hidden");$("actions").style.display="flex";
+    $("yes").disabled=!one.available;$("no").disabled=false;
+    async function respond(answer){
+      $("err").textContent="";
+      $("yes").disabled=true;$("no").disabled=true;
+      try{const rr=await fetch("/api/public/schedule/"+encodeURIComponent(token)+"/respond",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({response:answer})});
+        const jj=await rr.json().catch(()=>({}));if(!rr.ok){$("err").textContent=jj.detail||"Xəta";$("yes").disabled=!one.available;$("no").disabled=false;return}load()
+      }catch(x){$("err").textContent="Xəta baş verdi";$("yes").disabled=!one.available;$("no").disabled=false}
+    }
+    $("yes").onclick=()=>respond("yes");
+    $("no").onclick=()=>{if(S9.canReschedule){reschedule9();return}
+      if(confirm("Bu son təklifdir. \"Uyğun deyil\" seçsəniz, müsahibə ləğv olunacaq. Davam edək?\nThis is the final offer; the interview will be cancelled."))respond("no")};
+    $("no").textContent=S9.canReschedule?"Uyğun deyil — başqa vaxt / Not suitable — other time":"Uyğun deyil / Not suitable";
+    show("open")}catch(e){show("bad")}
+}
+const DAY_AZ=["B.e.","Ç.a.","Ç.","C.a.","C.","Ş.","B."],DAY_EN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+let W={days:[0,1,2,3,4],start:"09:00",end:"18:00",off:4,dur:45};
+const S9={final:false,canReschedule:false};
+function bakuNow(){return new Date(Date.now()+W.off*3600000)}
+function reschedule9(){
+  if(!S9.canReschedule)return;
+  const lunch=W.lunch?` · nahar / lunch ${W.lunch[0]}–${W.lunch[1]}`:"";
+  $("rsHint").textContent=`HR iş günləri / Working days: ${W.days.map(d=>DAY_AZ[d]+" / "+DAY_EN[d]).join(", ")} · ${W.start}–${W.end}${lunch} (${W.tz||"Bakı vaxtı"})`;
+  $("rsErr").textContent="";$("rsPanel").classList.remove("hidden");$("rsNote").focus();
+}
+$("rsCancel").onclick=()=>$("rsPanel").classList.add("hidden");
+$("rsSend").onclick=()=>{const n=$("rsNote").value.trim();
+  if(n.length<3){$("rsErr").textContent="Boş olduğunuz vaxtları yazın / Please describe your availability";return}
+  sendReschedule(n)};
+async function sendReschedule(note){
+  if(!confirm("Göndərək? Vaxtı yalnız bir dəfə dəyişmək olar. / Send? You can change the time only once."))return;
+  $("rsSend").disabled=true;
+  try{const r=await fetch("/api/public/schedule/"+encodeURIComponent(token)+"/reschedule",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({note})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.detail||"Xəta");$("rsPanel").classList.add("hidden");
+    if(j.booked&&j.token){location.replace(location.pathname+"?token="+encodeURIComponent(j.token));return}
+    await load()}
+  catch(e){$("rsErr").textContent=e.message}
+  finally{$("rsSend").disabled=false}
+}
+load();
+</script>
+</body>
+</html>

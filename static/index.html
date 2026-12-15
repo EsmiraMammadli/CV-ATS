@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV ATS</title>
+<style>
+:root{
+  --bg:#edf0f4; --panel:#ffffff; --ink:#17212b; --muted:#5d6a79; --line:#d8dfe7;
+  --side:#152b3c; --side-ink:#d5e0ea; --accent:#2457c5; --accent-soft:#e4ecfb;
+  --ok:#1f7a55; --ok-soft:#dbf1e6; --warn:#a85f00; --warn-soft:#fbebc9; --bad:#b3372f; --bad-soft:#f7dad7;
+  --track:#e3e8ee;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;height:auto}
+body{font-family:"Segoe UI Variable Text","Segoe UI","Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:6px;padding:8px 14px;background:var(--accent);color:#fff;font-weight:600}
+button:hover{filter:brightness(1.08)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.sec{background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:500}
+button.ghost{background:transparent;color:var(--accent);padding:4px 8px;font-weight:600}
+button.del{background:var(--bad-soft);color:var(--bad);padding:6px 10px}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:#fff;min-width:0}
+textarea{width:100%;resize:vertical}
+.hint{background:#eef4ff;border:1px solid #cddcf7;border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:10px;line-height:1.5}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+
+.app{display:grid;grid-template-columns:minmax(220px,260px) minmax(0,1fr);min-height:100vh;align-items:start}
+/* Sidebar müstəqil scroll alır: uzun HR/admin menyusu artıq viewport-un altında kəsilmir. */
+.side{background:var(--side);color:var(--side-ink);padding:20px 16px;display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;height:100dvh;max-height:100dvh;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;align-self:start}
+.brand{font-size:20px;font-weight:700;color:#fff;letter-spacing:.2px}
+.side label.lbl{font-size:12.5px;color:#9fb2c4}
+.side select{width:100%;background:#0f2130;color:#fff;border-color:#2c4357}
+.side button.sec{background:transparent;color:var(--side-ink);border-color:#2c4357;width:100%;text-align:left}
+.nav{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.nav button{background:transparent;color:var(--side-ink);text-align:left;font-weight:500;padding:9px 12px;border-radius:6px}
+.nav button.active{background:#23435b;color:#fff}
+.side .foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.side .foot label{display:flex;gap:8px;align-items:center;cursor:pointer}
+
+main{padding:22px 28px 60px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.top h1{margin:0;font-size:24px}
+.top .meta{color:var(--muted);font-size:13px;margin-top:2px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.card h3{margin:0 0 10px;font-size:15px}
+
+.drop{border:2px dashed #b9c6d5;border-radius:10px;padding:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#f8fafc}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.bar{height:8px;background:var(--track);border-radius:99px;overflow:hidden;margin-top:10px}
+.bar>i{display:block;height:100%;background:var(--accent);transition:width .3s}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font-size:22px}
+.kpi span{color:var(--muted);font-size:12.5px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.hbar{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.hbar .t{height:14px;background:var(--track);border-radius:4px;overflow:hidden}
+.hbar .t i{display:block;height:100%;background:var(--accent)}
+.hist{display:flex;gap:10px;align-items:flex-end;height:140px;padding-top:8px}
+.hist div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:12px;color:var(--muted)}
+.hist i{display:block;width:100%;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.chip{background:#eef2f7;border-radius:99px;padding:2px 9px;font-size:12px;color:#33414f}
+.chip.exp{background:var(--accent-soft);color:#1b43a0}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.filters input[type=search]{flex:1;min-width:180px}
+.filters input[type=number]{width:96px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:960px}
+th{font-weight:600;color:var(--muted);text-align:left;font-size:12.5px;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid #edf0f4;vertical-align:top}
+tr:hover td{background:#fafbfd}
+.who b{font-size:14.5px;cursor:pointer}
+.who b:hover{color:var(--accent);text-decoration:underline}
+.contact{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin-top:1px}
+.badge{display:inline-block;white-space:nowrap;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.badge.shortlist,.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.review,.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.reject,.badge.bad{background:var(--bad-soft);color:var(--bad)}
+.badge.pending{background:#e8edf3;color:var(--muted)}
+.ring{--p:0;--c:var(--muted);width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--track) 0);display:grid;place-items:center;flex:none}
+.ring span{width:35px;height:35px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.ring.shortlist{--c:var(--ok)}.ring.review{--c:#d68a00}.ring.reject{--c:var(--bad)}
+.ring.lg{width:64px;height:64px}.ring.lg span{width:50px;height:50px;font-size:17px}
+.spin{width:18px;height:18px;border:3px solid var(--track);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.bar>i{transition:none}}
+.filecell a{color:var(--accent);text-decoration:none;font-weight:600}
+.filecell a:hover{text-decoration:underline}
+.filecell .fn{display:block;overflow-wrap:anywhere;color:var(--muted);font-size:12px;word-break:break-all;max-width:170px}
+.sum{max-width:340px}
+
+.board{display:grid;grid-template-columns:repeat(5,minmax(210px,1fr));gap:12px;overflow-x:auto;align-items:start}
+.col{background:#e3e8ef;border-radius:10px;padding:10px;min-height:200px}
+.col.over{outline:2px dashed var(--accent)}
+.col h4{margin:0 0 8px;font-size:13.5px;display:flex;justify-content:space-between}
+.kcard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;cursor:grab;display:flex;gap:10px;align-items:center}
+.kcard:active{cursor:grabbing}
+.kcard b{font-size:13.5px;display:block}
+
+.overlay{position:fixed;inset:0;background:rgba(15,28,40,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;padding: max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));overflow-y:auto}
+.modal{background:#fff;border-radius:12px;padding:20px;max-width:min(1100px,calc(100vw - 32px));width:100%;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;min-width:0}
+.modal .tablewrap{max-width:100%;overflow-x:auto}
+.modal h3{line-height:1.3}
+.pres{display:inline-flex;align-items:center;gap:6px;font-size:12px;margin-top:4px}
+.pres i{width:8px;height:8px;border-radius:50%;background:#9aa5b1;display:inline-block}
+.pres.on i{background:var(--ok)}
+.pres.on{color:var(--ok)}
+.pres.off{color:var(--bad)}
+.modal p{overflow-wrap:anywhere}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(720px,100%);background:#fff;z-index:40;box-shadow:-8px 0 30px rgba(0,0,0,.2);display:flex;flex-direction:column}
+.drawer .dh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center}
+.drawer .dh h2{margin:0;font-size:19px}
+.tabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{background:transparent;color:var(--muted);border-radius:0;border-bottom:3px solid transparent;font-weight:600;padding:10px 12px;white-space:nowrap}
+.tabs button.active{color:var(--accent);border-bottom-color:var(--accent)}
+.dbody{padding:18px 20px;overflow:auto;flex:1}
+.dbody h4{margin:18px 0 6px;font-size:14px}.dbody h4:first-child{margin-top:0}
+.crit{margin:8px 0}
+.crit .line{display:flex;justify-content:space-between;font-weight:600;font-size:13.5px}
+.crit .t{height:8px;background:var(--track);border-radius:99px;overflow:hidden;margin:4px 0}
+.crit .t i{display:block;height:100%;background:var(--accent)}
+.warnbox{background:var(--warn-soft);color:#6b3d00;border-radius:8px;padding:10px 12px;margin:10px 0;font-size:13px}
+.tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.tl li{margin:0 0 12px;padding-left:10px;position:relative}
+.tl li::before{content:"";position:absolute;left:-19px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.note{background:#f6f8fb;border-radius:8px;padding:8px 10px;margin:8px 0}
+.row{display:flex;gap:8px;align-items:flex-start;margin:4px 0}
+.row .name{flex:2}.row .desc{flex:3}.row .w{width:84px}
+.row input{width:100%}
+.hint{background:#eef3fa;border-radius:8px;padding:10px;font-size:13px;margin:8px 0}
+#total.ok{color:var(--ok);font-weight:700}#total.bad{color:var(--bad);font-weight:700}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#17212b;color:#fff;padding:10px 16px;border-radius:8px;z-index:90;max-width:90vw}
+.cmp th,.cmp td{border:1px solid var(--line);padding:6px 8px;font-size:13px}
+.cmp{min-width:0}
+.cmp td.best{background:var(--ok-soft);font-weight:700}
+.cmp th:first-child{position:sticky;left:0;background:#f6f8fb;z-index:1;min-width:130px;text-align:left}
+.cmp thead th{background:#f6f8fb;vertical-align:top}
+.cmp tr.sec th{background:#eef3fa;color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.cmp .mini{height:6px;background:var(--track);border-radius:99px;overflow:hidden;margin-top:3px}.cmp .mini i{display:block;height:100%;background:var(--accent)}
+.dupbadge{display:inline-block;margin-top:4px;background:var(--warn-soft);color:var(--warn);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;cursor:pointer}
+.dupbadge.possible{background:#e8edf3;color:var(--muted)}
+.rep-ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.rep-tbl{min-width:0}
+.rep-tbl th,.rep-tbl td{padding:7px 9px;text-align:left}
+.rep-tbl td.n,.rep-tbl th.n{text-align:right}
+.fun{display:grid;grid-template-columns:110px 1fr 150px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.fun .t{height:22px;background:var(--track);border-radius:4px;overflow:hidden}
+.fun .t i{display:block;height:100%;background:var(--accent)}
+.fun .conv{font-size:12px;color:var(--muted)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr);align-items:stretch}
+  .side{position:relative;top:auto;height:auto;max-height:none;min-height:0;overflow:visible;scrollbar-gutter:auto;padding:14px 16px;gap:10px}
+  .side .foot{margin-top:0}
+  main{padding:16px;min-width:0}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .filters>*{max-width:100%}
+  .modal{max-width:100%;max-height:calc(100dvh - 24px);padding:16px}
+}
+@media (max-width:480px){
+  .top h1{font-size:20px}
+  .top-actions{width:100%}
+  .top-actions button{flex:1 1 auto}
+  .row{flex-wrap:wrap}
+  .row .name,.row .desc{flex:1 1 100%}
+}
+body.viewer #btnNew,body.viewer #btnEdit,body.viewer #btnRescore,body.viewer #btnArchive,body.viewer #uploadCard,body.viewer .wr,body.viewer button.del{display:none!important}
+body.viewer select.stg{pointer-events:none;opacity:.6}
+.userline{font-size:12.5px;color:#9fb2c4}
+.side a.lnk{color:#9fb2c4;font-size:12.5px}
+.pub{background:var(--accent-soft);border-radius:8px;padding:10px 12px;margin-top:6px}
+.pub code{word-break:break-all;font-size:12.5px}
+.qt{margin:4px 0 0;padding:4px 10px;border-left:3px solid var(--line);color:inherit;font-size:13px;font-style:italic}
+.bars{display:flex;gap:4px;align-items:flex-end;height:90px;margin:8px 0}.bars div{flex:1;background:var(--accent,#4f46e5);opacity:.75;border-radius:3px 3px 0 0;min-height:2px;position:relative}.bars div span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:11px}
+body.side-closed .app{grid-template-columns:minmax(0,1fr)} body.side-closed .side{display:none} body.not-dash #btnZip,body.not-dash #btnMailbox{display:none!important} body.viewer #view-interviews{display:none}
+</style>
+</head>
+<body>
+
+<div id="login" class="overlay hidden">
+  <div class="modal" style="max-width:360px">
+    <h3 style="margin-top:0">CV ATS: giriş</h3>
+    <p class="muted">Davam etmək üçün hesabınızla daxil olun.</p>
+    <input id="un" placeholder="İstifadəçi adı və ya email" aria-label="İstifadəçi adı və ya email" style="width:100%;margin-bottom:8px" autocomplete="username">
+    <input id="pw" type="password" placeholder="Parol" style="width:100%" autocomplete="current-password">
+    <div class="small muted" style="margin-top:6px">İstifadəçi adı və ya email yazmaq olar. Hesabı admin yaradıb: emailinizə gələn linklə təsdiqləyib öz parolunuzu təyin edin.</div>
+    <div style="margin-top:12px"><button id="btnLogin">Daxil ol</button></div>
+    <div id="ssoButtons" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <a class="sec" id="ssoGoogle" href="/api/sso/google/start">Google ilə daxil ol</a>
+      <a class="sec" id="ssoMicrosoft" href="/api/sso/microsoft/start">Microsoft ilə daxil ol</a>
+    </div>
+    <div id="ssoErr" class="small" style="color:var(--bad);margin-top:6px"></div>
+    <div id="forgotBox" class="small hidden" style="margin-top:10px"><a href="/reset.html">Parolu unutdum</a></div>
+    <div id="regBox" class="small hidden" style="margin-top:6px"><a href="/register.html">Hesabınız yoxdur? Qeydiyyat sorğusu göndərin</a> <span class="muted">(admin təsdiqləyir)</span></div>
+    <div id="loginErr" class="small" style="color:var(--bad);margin-top:8px"></div>
+    <div id="resendBox" class="small hidden" style="margin-top:6px"><a href="#" id="btnResend">Təsdiq məktubunu yenidən göndər</a></div>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand">CV ATS</div>
+    <div>
+      <label class="lbl" for="vacSelect">Vakansiya</label>
+      <select id="vacSelect"></select>
+    </div>
+    <button class="sec" id="btnNew">Yeni vakansiya</button>
+    <nav class="nav">
+      <button data-view="dash" class="active">Panel</button>
+      <button data-view="list">Namizədlər</button>
+      <button data-view="board">Lövhə</button>
+      <button data-view="interviews" class="wr">Müsahibələr</button>
+      <button data-view="reports">Hesabatlar</button>
+      <button data-view="archive">Arxiv</button>
+      <button data-view="trash" class="wr">Səbət</button>
+      <button data-view="talent" id="btnTalent" class="hidden">Talent pool</button>
+    </nav>
+    <div class="foot">
+      <label><input type="checkbox" id="blind"> Adları gizlət (blind baxış)</label>
+      <div class="userline" id="userLine"></div>
+      <button class="sec hidden" id="btnAccount">Hesabım</button>
+      <button class="sec hidden" id="btnUsers">İstifadəçilər</button>
+      <button class="sec hidden" id="btnActivity">Fəaliyyət jurnalı</button>
+      <button class="sec hidden" id="btnBackup">Ehtiyat nüsxələr</button>
+      <button class="sec hidden" id="btnEmailDiag">Email diaqnostika</button>
+      <button class="sec hidden" id="btnAppr">Təsdiqlərim<span id="apprBadge"></span></button>
+      <button class="sec wr" id="btnTpl">Vakansiya şablonları</button>
+      <button class="sec hidden" id="btnPriv">Məxfilik tələbləri <span id="privBadge"></span></button>
+      <button class="sec" id="btnLogout">Çıxış</button>
+      <a class="lnk" href="/privacy.html" target="_blank" rel="noopener">Məxfilik qaydaları</a>
+      <div id="noAuth" class="small hidden" style="color:#f3c98b">Giriş aktiv deyil, hər kəs bu səhifəni aça bilər. Aktiv etmək üçün .env faylında ADMIN_PASSWORD yazıb serveri yenidən başladın.</div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div>
+        <button class="sec" id="sideToggle" aria-expanded="true" title="Menyu"><span aria-hidden="true">☰</span><span id="sideToggleText"> Menyu</span></button><h1 id="vacTitle">Vakansiya yoxdur</h1>
+        <div class="meta" id="vacMeta"></div>
+      </div>
+      <div class="top-actions" id="topActions">
+        <button class="sec" id="btnEdit">Redaktə et</button>
+        <button class="sec" id="btnRescore" title="Kriteriyaları dəyişəndən sonra CV-ləri təkrar oxumadan yenidən qiymətləndir">Yenidən qiymətləndir</button>
+        <button class="sec" id="btnArchive">Arxivə at</button>
+        <button class="sec wr" id="btnFair" title="Qiymətləndirmənin bal paylanması və qərəz yoxlaması">Ədalətlilik</button>
+        <button class="sec wr" id="btnImp" title="HR rəylərinə əsasən meyarları yaxşılaşdırma təklifləri">Meyar təklifləri</button>
+        <button class="sec wr" id="btnSaveTpl" title="Bu vakansiyanın tələb və meyarlarını şablon kimi saxla">Şablon kimi saxla</button>
+        <button class="sec wr" id="btnZip" title="ZIP-də olan CV-ləri (pdf, docx, şəkil) birdən yüklə">ZIP ilə idxal</button><input type="file" id="zipIn" accept=".zip" class="hidden">
+        <button class="sec wr hidden" id="btnMailbox" title="Email qutusundakı yeni məktubların əlavələrini (pdf, docx, şəkil) CV kimi idxal et. Məktubun mövzusunda vakansiyanın adı olmalıdır">Email-dən çək</button>
+        <button class="sec" id="btnXlsx">Excel</button>
+        <button class="sec" id="btnCsv">CSV</button>
+      </div>
+    </div>
+
+    <div class="card" id="uploadCard">
+      <div class="drop" id="drop">
+        <div>
+          <b>CV-ləri bura sürüşdürün</b><br>
+          <span class="muted small">PDF, DOCX, PNG, JPG. Hər fayl ən çoxu 10 MB. Xarici AI razılığı yoxdursa CV HR baxışında saxlanılır.</span>
+        </div>
+        <input type="file" id="files" multiple accept=".pdf,.docx,.png,.jpg,.jpeg,.tiff,.bmp">
+        <label class="small" style="display:flex;gap:8px;align-items:flex-start;margin:8px 0">
+          <input type="checkbox" id="uploadAIConsent" style="width:auto;margin-top:3px">
+          <span>Namizədlərin xarici AI xidmətlərinə (Google/Microsoft) ötürmə üçün ayrıca razılığı alınıb və sənədləşdirilib. Yalnız bu halda AI analizi başladılacaq.</span>
+        </label>
+        <button id="btnUpload">CV-ləri qəbul et</button>
+      </div>
+      <div id="progressBox" class="hidden">
+        <div class="bar"><i id="progBar" style="width:0"></i></div>
+        <div class="small muted" id="progText" style="margin-top:4px"></div>
+      </div>
+    </div>
+
+    <section id="view-dash"></section>
+
+    <section id="view-list" class="hidden">
+      <div class="card">
+        <div class="hint" role="note">💡 <b>Namizədin adına klikləyin</b> — pəncərə açılır: <b>Baxış</b> (AI analizi və aşağıda <b>"HR rəyi"</b>), <b>Vaxt və status</b> (müsahibə dəvəti), <b>Email</b>, <b>Əlavə sənədlər</b>. Scorecard, suallar, nəticə və təklif/rədd məktubları <b>Müsahibələr</b> səhifəsindədir. Soldakı xanalarla bir neçə namizədi seçib köçürə və ya silə bilərsiniz. <b>Seçim</b> sütununda AI-ın qərarını dəyişə bilərsiniz (Müsahibə / Keçmədi). Təklif, Qəbul etdi və Rədd edilib nəticələri <b>Müsahibələr</b> səhifəsindədir.</div>
+        <div class="filters">
+          <input type="search" id="fSearch" placeholder="Ad, email və ya bacarıq üzrə axtar">
+          <select id="fStage"></select>
+          <select id="fDec">
+            <option value="">Bütün qərarlar</option>
+            <option value="shortlist">Uyğundur</option>
+            <option value="review">Yoxlanmalıdır</option>
+            <option value="reject">Aşağı uyğunluq</option>
+          </select>
+          <input type="number" id="fMin" min="0" max="100" placeholder="Min bal">
+          <select id="fSort">
+            <option value="score">Bala görə</option>
+            <option value="name">Ada görə</option>
+            <option value="date">Tarixə görə (yeni)</option>
+          </select>
+          <button class="sec" id="btnCompare">Müqayisə et</button>
+          <button class="sec wr" id="btnBulkMove">Seçilənləri köçür (0)</button>
+          <button class="sec wr del" id="btnBulkDelete" disabled>Seçilənləri Səbətə at (0)</button>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr>
+              <th style="width:28px"><input type="checkbox" id="selectVisible" aria-label="Görünən namizədləri seç"></th><th>Namizəd</th><th>Bal</th><th>Qərar</th><th>Seçim</th><th>Xülasə</th><th>Fayl</th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div id="listEmpty" class="empty hidden">Bu filtrlərə uyğun namizəd yoxdur.</div>
+      </div>
+    </section>
+
+    <section id="view-board" class="hidden"><div class="board" id="board"></div></section>
+
+    <section id="view-interviews" class="hidden"></section>
+    <section id="view-reports" class="hidden"></section>
+    <section id="view-archive" class="hidden"></section>
+    <section id="view-trash" class="hidden"></section>
+
+    <section id="view-talent" class="hidden"></section>
+
+    <section id="view-vac" class="hidden">
+      <div class="card">
+        <h3 id="vacFormTitle">Yeni vakansiya</h3>
+        <label for="vTitle"><b>Vakansiyanın adı</b></label>
+        <input id="vTitle" placeholder="məs: Mühasib, Satış meneceri, Junior AI Engineer" style="width:100%;margin:4px 0 12px">
+
+        <label for="vDesc"><b>İş elanının mətni</b> <span class="muted">(ixtiyari)</span></label>
+        <textarea id="vDesc" rows="5" placeholder="Elanı bura yapışdırın, sonra aşağıdakı düymə ilə kriteriya layihəsini yaradın"></textarea>
+        <div style="margin:6px 0 4px"><button class="sec" id="btnGen">Elandan kriteriya yarat</button> <span id="genStatus" class="muted small"></span></div>
+
+        <h4>Mütləq tələblər</h4>
+        <div class="hint">Bunlardan biri CV-də təsdiqlənməsə, namizəd "Yoxlanmalıdır" və ya "Aşağı uyğunluq" kimi işarələnir. Yalnız həqiqətən vacib olanları yazın (2-3 kifayətdir).</div>
+        <div id="mustList"></div>
+        <button class="sec" id="btnAddMust">Tələb əlavə et</button>
+
+        <h4>Qiymətləndirmə meyarları</h4>
+        <div class="hint">Hər meyara bal verin: nə qədər vacibdirsə, bal o qədər çox. Cəmi 100 olmalıdır. Təsvirdə "yaxşı"nın nə demək olduğunu yazın, sistem daha dəqiq işləyir.</div>
+        <div id="scoredList"></div>
+        <button class="sec" id="btnAddScored">Meyar əlavə et</button>
+        <div style="margin-top:8px">Ballar cəmi: <span id="total">0</span> / 100</div>
+
+        <h4>Keçid balı</h4>
+        <input id="passScore" type="number" min="0" max="100" value="60" style="width:80px"> / 100
+        <div class="small muted" style="margin-top:4px">Bundan yuxarı bal və bütün mütləq tələblər ödənirsə, namizəd "Uyğundur" olur. Həddə 10 baldan yaxın olanlar "Yoxlanmalıdır" kimi qalır.</div>
+
+        <div id="pubBox" class="hidden">
+          <h4>Public müraciət linki</h4>
+          <div class="hint">Namizəd link vasitəsilə CV-ni özü yükləyir (razılıq qeyd xanası ilə). Elanın mətni namizədlərə görünür; kriteriyalar və ballar görünmür.</div>
+          <div id="pubState"></div>
+        </div>
+
+        <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+          <button id="btnSaveVac">Yadda saxla</button>
+          <button class="sec" id="btnCancelVac">Ləğv et</button>
+          <button class="del hidden" id="btnDelVac" style="margin-left:auto">Vakansiyanı sil</button>
+        </div>
+
+        <div id="verBox" class="hidden">
+          <h4>Versiya tarixçəsi</h4>
+          <div class="hint">Hər yadda saxlama yeni versiya yaradır. "Formaya yüklə" seçilən versiyanı yuxarıdakı sahələrə qaytarır, amma yadda saxlamasanız heç nə dəyişmir.</div>
+          <div id="verList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="drawerWrap" class="hidden">
+  <div class="overlay" id="drawerBg" style="z-index:39;background:rgba(15,28,40,.35)"></div>
+  <div class="drawer" role="dialog" aria-modal="true" aria-label="Namizəd məlumatı" id="drawer"></div>
+</div>
+<div id="modalWrap" class="overlay hidden"><div class="modal" id="modal"></div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEC={shortlist:['Uyğundur','ok'],review:['Yoxlanmalıdır','warn'],reject:['Aşağı uyğunluq','bad']};
+const STAGE_AZ={New:'Yeni',Shortlisted:'Shortlist',Interview:'Müsahibə',Offer:'Təklif',Accepted:'Qəbul etdi',Rejected:'Rədd edilib',Withdrawn:'Namizəd ləğv etdi'};
+/* Namizədlər siyahısında yalnız ilkin seçimin nəticəsi göstərilir: Müsahibə və ya Keçmədi. Təklif/Qəbul/Rədd nəticələri Müsahibələr səhifəsindədir. */
+function screen(c){
+  if(c.status==='queued'||c.status==='processing') return ['proc','Emal olunur'];
+  if(['Shortlisted','Interview','Offer','Accepted'].includes(c.stage)||(c.stage==='Rejected'&&c.had_interview)) return ['int','Müsahibə'];
+  if(c.stage==='Withdrawn') return ['wd','Namizəd ləğv etdi'];
+  if((c.status==='manual_review'||c.status==='error')&&c.stage==='New') return ['check','Yoxlanmalı'];
+  return ['no','Keçmədi'];
+}
+const SCREEN_ORDER={int:0,proc:1,check:2,no:3,wd:4};
+const S={vacancies:[],vid:null,cands:[],stages:[],view:'dash',selected:new Set(),editing:null,blind:false,detail:null,dtab:'view',poll:null,lastFinished:-1,talentResults:[],talentQuery:'',talentError:'',similar:null};
+
+/* ---------------- köməkçilər ---------------- */
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),3500)}
+function errText(d){if(!d)return '';if(typeof d==='string')return d;if(Array.isArray(d))return d.map(x=>x&&x.msg?((x.loc?x.loc.filter(k=>k!=='query'&&k!=='body').join('.')+': ':'')+x.msg):errText(x)).join('; ');if(typeof d==='object')return d.message||d.msg||JSON.stringify(d);return String(d)}
+async function api(url,opts={}){
+  if(opts.json!==undefined){opts.body=JSON.stringify(opts.json);opts.headers={'Content-Type':'application/json'};delete opts.json}
+  const r=await fetch(url,opts);
+  if(r.status===401&&url!=='/api/login'){showLogin();throw new Error('Giriş tələb olunur')}
+  if(!r.ok){const e=await r.json().catch(()=>({}));const er=new Error(errText(e.detail)||r.statusText);er.code=e.code||(e.detail&&e.detail.code);er.detail=e.detail;throw er}
+  return r.json().catch(()=>({}));
+}
+const vac=()=>S.vacancies.find(v=>v.id==S.vid);
+const stem=f=>String(f||'').replace(/\.[^.]+$/,'').replace(/[_\-.]+/g,' ').replace(/\bcv\b/ig,'').trim()||String(f||'');
+const dname=c=>S.blind?`Namizəd #${c.id}`:(c.name||stem(c.filename));
+function toLocalTs(s){
+  if(!s)return '';const m=String(s).match(/^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)(?::(\d\d))?(?:\.\d+)?\s*(Z|[+-]\d\d:?\d\d)?/);
+  if(!m)return String(s).slice(0,16).replace('T',' ');
+  let t=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));
+  if(m[7]&&m[7]!=='Z'){const z=m[7].replace(':',''),sg=z[0]==='-'?-1:1;t-=sg*(+z.slice(1,3)*60+ +z.slice(3,5))*60000}
+  const d=new Date(t+(S.tzOff??4)*3600000),p=n=>String(n).padStart(2,'0');
+  return `${d.getUTCFullYear()}-${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+}
+const fmtDate=s=>toLocalTs(s);
+function ring(c,lg){
+  if(c.status!=='done'||!c.analysis) return c.status==='error'?'<span class="badge bad">Xəta</span>':'<span class="spin" title="Emal olunur"></span>';
+  return `<div class="ring ${c.decision} ${lg?'lg':''}" style="--p:${c.total}" title="${c.total} / 100"><span>${Math.round(c.total)}</span></div>`;
+}
+function decBadge(c){
+  if(c.status==='queued') return '<span class="badge pending">Növbədə</span>';
+  if(c.status==='processing') return '<span class="badge pending">Emal olunur</span>';
+  if(c.status==='error') return '<span class="badge bad">Xəta</span>';
+  const d=DEC[c.decision]; return d?`<span class="badge ${c.decision}">${d[0]}</span>`:'—';
+}
+function detailChips(c){
+  const e=c.extracted; if(!e) return '';
+  const chips=[];
+  if(e.years_experience>0) chips.push(`<span class="chip exp">${e.years_experience} il təcrübə</span>`);
+  (e.skills||[]).slice(0,4).forEach(s=>chips.push(`<span class="chip">${esc(s)}</span>`));
+  if((e.skills||[]).length>4) chips.push(`<span class="chip">+${e.skills.length-4}</span>`);
+  return `<div class="chips">${chips.join('')}</div>`;
+}
+function eduLine(c){const ed=c.extracted&&c.extracted.education; return ed&&ed.length?`<div class="small muted" style="margin-top:3px">${esc(ed[0])}</div>`:''}
+
+/* ---------------- giriş ---------------- */
+function showLogin(sso={}){$('login').classList.remove('hidden');$('ssoGoogle').classList.toggle('hidden',!sso.google);$('ssoMicrosoft').classList.toggle('hidden',!sso.microsoft);$('ssoButtons').classList.toggle('hidden',!sso.google&&!sso.microsoft);const err=new URLSearchParams(location.search).get('sso');const msgs={invalid_state:'Giriş sorğusunun təhlükəsizlik yoxlaması uğursuz oldu. Yenidən cəhd edin.',token_error:'SSO tokeni alınmadı. Yenidən cəhd edin.',email_unverified:'Provayder email ünvanını təsdiqləmədi.',account_not_found:'Bu email ilə təsdiqlənmiş ATS hesabı tapılmadı. Əvvəl admin dəvəti alın.',account_locked:'Hesab müvəqqəti kilidlənib.',cancelled:'SSO girişi ləğv edildi.'};$('ssoErr').textContent=msgs[err]||'';if(err)history.replaceState(null,'',location.pathname)}
+$('btnLogin').onclick=async()=>{
+  $('loginErr').textContent='';$('resendBox').classList.add('hidden');
+  try{
+    const r=await api('/api/login',{method:'POST',json:{username:$('un').value,password:$('pw').value}});
+    $('login').classList.add('hidden');$('pw').value='';start()
+  }catch(e){$('loginErr').textContent=e.message;if(e.code==='unverified')$('resendBox').classList.remove('hidden')}
+};
+$('btnResend').onclick=async e=>{e.preventDefault();try{await api('/api/verify/resend',{method:'POST',json:{identifier:$('un').value}});toast('Hesab təsdiqlənməyibsə, məktub yenidən göndərildi')}catch(x){toast(x.message)}};
+$('un').onkeydown=$('pw').onkeydown=e=>{if(e.key==='Enter')$('btnLogin').click()};
+$('btnLogout').onclick=async()=>{await fetch('/api/logout',{method:'POST'});location.reload()};
+
+/* ---------------- naviqasiya ---------------- */
+function setView(v){
+  S.view=v;
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  for(const k of ['dash','list','board','reports','talent','vac','interviews','archive','trash']) $('view-'+k).classList.toggle('hidden',k!==v);
+  $('uploadCard').classList.toggle('hidden',v!=='dash'||!S.vid);
+  $('topActions').classList.toggle('hidden',v==='vac'||v==='talent'||v==='interviews'||v==='archive'||v==='trash'||!S.vid);
+  if(v==='archive') renderArchive();
+  if(v==='trash') renderTrash();
+  document.body.classList.toggle('not-dash',v!=='dash');
+  render();
+}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+$('blind').onchange=e=>{S.blind=e.target.checked;render();if(S.detail)renderDrawer()};
+
+async function boot(){
+  S.stages=await api('/api/stages');
+  $('fStage').innerHTML='<option value="">Hamısı</option><option value="int">Müsahibə</option><option value="no">Keçmədi</option><option value="check">Yoxlanmalı</option><option value="proc">Emal olunur</option><option value="wd">Namizəd ləğv etdi</option>';
+  $('fStage').setAttribute('aria-label','Mərhələ üzrə filtr');
+  await loadVacancies();
+}
+async function loadVacancies(keep){
+  S.vacancies=await api('/api/vacancies');
+  const active=S.vacancies.filter(v=>v.status!=='archived'||v.id==S.openArchived);
+  $('vacSelect').innerHTML=active.map(v=>`<option value="${v.id}">${esc(v.title)}${v.status==='archived'?' (arxiv)':''}</option>`).join('');
+  if(!active.length){S.vid=null;if(S.vacancies.length){setView('archive');return}setView('vac');openVacForm();return}
+  const want=keep||S.vid;
+  S.vid=active.some(v=>v.id==want)?want:(active.find(v=>v.status==='open')||active[0]).id;
+  $('vacSelect').value=S.vid;
+  await selectVacancy();
+}
+$('vacSelect').onchange=()=>{S.vid=Number($('vacSelect').value);selectVacancy()};
+async function selectVacancy(){
+  S.selected.clear();
+  const v=vac();
+  $('vacTitle').textContent=v?v.title:'Vakansiya yoxdur';
+  $('vacMeta').textContent=v?`${v.candidate_count} namizəd, yaradılıb ${fmtDate(v.created_at)}${v.status==='archived'?', arxivdədir':''}`:'';
+  $('btnArchive').textContent=v&&v.status==='archived'?'Yenidən aktiv et':'Arxivə at';
+  if(S.view==='vac') S.view='dash';
+  await loadCandidates();
+  setView(S.view);
+  checkProgress(true);
+}
+async function loadCandidates(){
+  if(!S.vid) return;
+  S.cands=await api(`/api/vacancies/${S.vid}/candidates`);
+  S.dups={};
+  if(!document.body.classList.contains('viewer')){try{S.dups=await api(`/api/vacancies/${S.vid}/duplicates`)}catch(e){}}
+}
+function dupBadge(c){
+  const d=S.dups&&S.dups[c.id]; if(!d) return '';
+  const where=d.vacancies.length?` (${d.vacancies.map(esc).join(', ')})`:' (bu vakansiyada başqa fayl)';
+  return `<div><span class="dupbadge ${d.level}" title="${d.level==='same'?'Eyni email, telefon və ya fayl':'Yalnız ad uyğundur, eyni şəxs olmaya bilər'}" onclick="openDrawer(${c.id})">${d.level==='same'?'Təkrar müraciət':'Ehtimal: təkrar müraciət'}${where}</span></div>`;
+}
+
+/* ---------------- render ---------------- */
+function render(){
+  if(!S.vid && S.view!=='talent') return;
+  if(S.view==='interviews') renderInterviews9();
+  else if(S.view==='talent') renderTalent();
+  else if(S.view==='dash') renderDash();
+  else if(S.view==='list') renderList();
+  else if(S.view==='board') renderBoard();
+  else if(S.view==='reports') renderReports();
+}
+
+function renderTalent(){
+  const root=$('view-talent');
+  root.innerHTML=`<div class="card">
+    <h3 style="margin-top:0">Talent pool — semantik axtarış</h3>
+    <p class="small muted">Bacarıq, təcrübə və iş təsvirini adi dildə yazın. Nəticələr yalnız talent pool-da saxlanılmasına razılıq vermiş və razılığı qüvvədə olan namizədlərdən seçilir. Ad, email və telefon embedding-ə daxil edilmir.</p>
+    <div class="filters"><input type="search" id="talentQuery" value="${esc(S.talentQuery)}" placeholder="Məs: Python və SQL bilən, 3+ il təcrübəli data analyst" style="flex:1;min-width:240px"><button id="talentSearchBtn">Axtar</button></div>
+    <div id="talentError" class="small" style="color:var(--bad);margin:8px 0">${esc(S.talentError)}</div>
+    <div id="talentResults">${renderTalentResults()}</div>
+  </div>`;
+  $('talentSearchBtn').onclick=searchTalent;
+  $('talentQuery').onkeydown=e=>{if(e.key==='Enter')searchTalent()};
+}
+function renderTalentResults(){
+  if(!S.talentResults.length) return S.talentQuery&&!S.talentError?'<div class="empty">Uyğun və razılığı aktiv namizəd tapılmadı.</div>':'<div class="empty">Axtarış üçün bacarıq və ya iş təsviri yazın.</div>';
+  return `<div class="tablewrap"><table><thead><tr><th>Namizəd</th><th>Oxşarlıq</th><th>Vakansiya</th><th>Təcrübə</th><th>Bacarıqlar</th><th></th></tr></thead><tbody>${S.talentResults.map(x=>{const c=x.candidate,e=c.extracted||{};return `<tr><td><b>${esc(dname(c))}</b><div class="small muted">${esc(c.stage||'')}</div></td><td><b>${Math.round(x.similarity*100)}%</b></td><td>${esc(x.vacancy_title||'')}</td><td>${e.years_experience?esc(e.years_experience)+' il':'—'}</td><td>${(e.skills||[]).slice(0,4).map(s=>`<span class="chip">${esc(s)}</span>`).join(' ')}</td><td><button class="sec" onclick="openDrawer(${c.id})">Aç</button></td></tr>`}).join('')}</tbody></table></div>`;
+}
+async function searchTalent(){
+  const q=$('talentQuery').value.trim();S.talentQuery=q;S.talentError='';S.talentResults=[];
+  $('talentError').textContent='Axtarılır...';
+  try{const r=await api(`/api/talent/search?query=${encodeURIComponent(q)}&limit=25`);S.talentResults=r.items||[];}
+  catch(e){S.talentError=e.message}
+  renderTalent();
+}
+async function findSimilar(id){
+  try{const r=await api(`/api/candidates/${id}/similar?limit=10`);S.similar={id,items:r.items||[]};renderDrawer()}
+  catch(e){toast(e.message)}
+}
+function similarBlock(c){
+  if(!S.similar||S.similar.id!==c.id)return '';
+  if(!S.similar.items.length)return '<div class="empty">Aktiv razılığı olan oxşar namizəd tapılmadı.</div>';
+  return `<div class="pub" style="margin:8px 0"><b>Oxşar talent pool namizədləri</b><ul style="margin:6px 0 0;padding-left:18px">${S.similar.items.map(x=>`<li>${esc(dname(x.candidate))} — ${Math.round(x.similarity*100)}% <span class="muted">(${esc(x.vacancy_title||'')})</span> <button class="ghost" onclick="openDrawer(${x.candidate.id})">Aç</button></li>`).join('')}</ul></div>`;
+}
+
+async function renderDash(){
+  const el=$('view-dash');
+  let d; try{d=await api(`/api/vacancies/${S.vid}/dashboard`)}catch(e){return}
+  if(!d.total){el.innerHTML='<div class="card empty">Hələ namizəd yoxdur. İlk CV-ləri yuxarıdakı sahəyə yükləyin.</div>';return}
+  const maxStage=Math.max(1,...Object.values(d.stages));
+  const maxB=Math.max(1,...d.score_buckets);
+  const labels=['0–19','20–39','40–59','60–79','80–100'];
+  el.innerHTML=`
+  <div class="kpis">
+    <div class="kpi"><b>${d.total}</b><span>namizəd (${d.analyzed} analiz olunub)</span></div>
+    <div class="kpi"><b>${d.avg_score}</b><span>orta bal</span></div>
+    <div class="kpi"><b>${d.decisions.shortlist}</b><span>uyğun, ${d.decisions.review} yoxlanmalı</span></div>
+    <div class="kpi"><b>${d.avg_experience} il</b><span>orta təcrübə</span></div>
+    <div class="kpi"><b>${d.days_open}</b><span>gündür açıqdır</span></div>
+  </div>
+  ${d.flagged?`<div class="warnbox">${d.flagged} CV-də modelə ünvanlanmış şübhəli mətn aşkarlandı. Bu CV-ləri əllə yoxlayın.</div>`:''}
+  <div class="grid2">
+    <div class="card"><h3>Mərhələlər üzrə namizədlər</h3>
+      ${S.stages.map(s=>`<div class="hbar"><span>${STAGE_AZ[s]}</span><div class="t"><i style="width:${d.stages[s]/maxStage*100}%"></i></div><b>${d.stages[s]}</b></div>`).join('')}
+    </div>
+    <div class="card"><h3>Bal paylanması</h3>
+      <div class="hist">${d.score_buckets.map((n,i)=>`<div><span>${n}</span><i style="height:${n/maxB*100}px"></i><span>${labels[i]}</span></div>`).join('')}</div>
+    </div>
+    <div class="card"><h3>Ən çox rast gəlinən bacarıqlar</h3>
+      ${d.top_skills.length?`<div class="chips">${d.top_skills.map(s=>`<span class="chip">${esc(s.name)} <b>${s.count}</b></span>`).join('')}</div>`:'<span class="muted">Hələ data yoxdur</span>'}
+    </div>
+  </div>`;
+}
+
+function filtered(){
+  const q=$('fSearch').value.trim().toLowerCase(), st=$('fStage').value, dc=$('fDec').value, mn=Number($('fMin').value)||0;
+  let list=S.cands.filter(c=>{
+    if(st&&screen(c)[0]!==st) return false;
+    if(dc&&c.decision!==dc) return false;
+    if(c.total<mn&&c.status==='done') return false;
+    if(q){
+      const hay=[c.name,c.email,c.phone,...(c.extracted?c.extracted.skills||[]:[])].join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const sort=$('fSort').value;
+  if(sort==='name') list.sort((a,b)=>dname(a).localeCompare(dname(b),'az'));
+  else if(sort==='date') list.sort((a,b)=>b.id-a.id);
+  else list.sort((a,b)=>b.total-a.total||a.id-b.id);
+  // Müsahibəyə keçənlər yuxarıda, "Keçmədi" olanlar siyahının sonunda (seçilmiş sıralama daxilində)
+  return list.map((c,i)=>[c,i]).sort((x,y)=>(SCREEN_ORDER[screen(x[0])[0]]-SCREEN_ORDER[screen(y[0])[0]])||x[1]-y[1]).map(x=>x[0]);
+}
+['fSearch','fStage','fDec','fMin','fSort'].forEach(id=>$(id).addEventListener('input',()=>renderList()));
+$('selectVisible').addEventListener('change',e=>{filtered().forEach(c=>e.target.checked?S.selected.add(c.id):S.selected.delete(c.id));renderList()});
+
+function renderList(){
+  const list=filtered();
+  $('listEmpty').classList.toggle('hidden',list.length>0);
+  $('rows').innerHTML=list.map(c=>{
+    const a=c.analysis;
+    const sc=screen(c);
+    const stageSel=c.stage==='Withdrawn'
+      ?`<select class="stg" onchange="changeStage(${c.id},this.value,this)" aria-label="Namizəd ləğv etdi — mərhələni dəyiş" title="Boş vaxtı HR təqvimi ilə üst-üstə düşmədi (avtomatik). Lazım olsa yenidən Müsahibəyə keçirin"><option value="" selected disabled>Namizəd ləğv etdi</option><option value="Interview">Müsahibə</option><option value="New">Keçmədi</option></select>`
+      :['Offer','Accepted','Rejected'].includes(c.stage)&&sc[0]==='int'
+      ?`<span class="badge ok" title="Nəticə Müsahibələr səhifəsində: ${esc(STAGE_AZ[c.stage])}">Müsahibə</span>`
+      :`<select class="stg" onchange="changeStage(${c.id},this.value,this)" aria-label="Müsahibəyə dəvət et və ya keçmədi">${sc[0]==='proc'||sc[0]==='check'?`<option value="" selected disabled>${sc[1]}</option>`:''}<option value="Interview" ${sc[0]==='int'?'selected':''}>Müsahibə</option><option value="New" ${sc[0]==='no'?'selected':''}>Keçmədi</option></select>`;
+    const flag=a&&(a.flags||[]).includes('injection')?'<div class="badge warn" style="margin-top:4px">Şübhəli mətn var</div>':'';
+    const summary=a?esc(a.summary):(c.status==='error'?`<span style="color:var(--bad)">${esc(c.error)}</span> <button class="ghost" onclick="reprocess(${c.id})">Yenidən cəhd et</button>`:'<span class="muted">Analiz gözlənilir</span>');
+    const file=c.has_file?`<a href="/api/candidates/${c.id}/file" target="_blank" rel="noopener">CV-ni aç</a>${S.blind?'':`<span class="fn">${esc(c.filename)}</span>`}`:`<span class="muted">${S.blind?'—':esc(c.filename)}</span>`;
+    return `<tr>
+      <td><input type="checkbox" ${S.selected.has(c.id)?'checked':''} onchange="toggleSel(${c.id},this.checked)" aria-label="Seç"></td>
+      <td class="who"><b onclick="openDrawer(${c.id})">${esc(dname(c))}</b>
+        ${S.blind?'':`<div class="contact">${c.email?`<span>${esc(c.email)}</span>`:''}${c.phone?`<span>${esc(c.phone)}</span>`:''}</div>`}
+        ${c.source==='public'?'<span class="chip">Müraciət formu</span>':''}${dupBadge(c)}${detailChips(c)}${eduLine(c)}</td>
+      <td>${ring(c)}</td>
+      <td>${decBadge(c)}${a&&c.confidence==='low'?'<div class="small muted">əminlik aşağı</div>':''}${flag}</td>
+      <td>${stageSel}</td>
+      <td class="sum">${summary}${a?` <button class="ghost" onclick="openDrawer(${c.id})">Ətraflı</button>`:''}</td>
+      <td class="filecell">${file}</td></tr>`;
+  }).join('');
+  $('btnBulkMove').textContent=`Seçilənləri köçür (${S.selected.size})`;updateBulkDelete();
+  const selectVisible=$('selectVisible');
+  if(selectVisible){selectVisible.checked=list.length>0&&list.every(c=>S.selected.has(c.id));selectVisible.indeterminate=list.some(c=>S.selected.has(c.id))&&!selectVisible.checked;}
+}
+function toggleSel(id,on){on?S.selected.add(id):S.selected.delete(id);$('btnBulkMove').textContent=`Seçilənləri köçür (${S.selected.size})`;updateBulkDelete();const x=$('selectVisible');if(x){const list=filtered();x.checked=list.length>0&&list.every(c=>S.selected.has(c.id));x.indeterminate=list.some(c=>S.selected.has(c.id))&&!x.checked;}}
+
+function renderBoard(){
+  /* Lövhədə "Shortlist" sütunu yoxdur: AI-nin shortlist etdiyi namizəd avtomatik Müsahibə sütunundadır.
+     "Namizəd ləğv etdi" (köhnə) yalnız belə namizəd olduqda göstərilir. */
+  const cols=S.stages.filter(s=>s!=='Shortlisted'&&(s!=='Withdrawn'||S.cands.some(c=>c.stage==='Withdrawn')));
+  $('board').style.gridTemplateColumns=`repeat(${cols.length},minmax(190px,1fr))`;
+  $('board').innerHTML=cols.map(s=>{
+    const items=S.cands.filter(c=>c.stage===s||(s==='Interview'&&c.stage==='Shortlisted')).sort((a,b)=>b.total-a.total);
+    return `<div class="col" data-stage="${s}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropCard(event,'${s}')">
+      <h4><span>${s==='New'?'Keçmədi / yoxlanmalı':STAGE_AZ[s]}</span><span class="muted">${items.length}</span></h4>
+      ${items.map(c=>`<div class="kcard" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${c.id}')" onclick="openDrawer(${c.id})">
+        ${ring(c)}<div><b>${esc(dname(c))}</b><span class="small muted">${DEC[c.decision]?DEC[c.decision][0]:''}</span></div></div>`).join('')||'<div class="small muted">Boşdur</div>'}
+    </div>`}).join('');
+}
+function dropCard(e,stage){
+  e.preventDefault();e.currentTarget.classList.remove('over');
+  const id=Number(e.dataTransfer.getData('text/plain')); if(id) changeStage(id,stage);
+}
+
+/* ---------------- mərhələ dəyişmə ---------------- */
+async function changeStage(id,stage,selEl){
+  let reason='', offer={};
+  if(stage==='Rejected'){
+    reason=prompt('Rədd səbəbi (ixtiyari). Namizədə avtomatik təəssüf məktubu göndəriləcək:');
+    if(reason===null){await loadCandidates();render();return}
+    offer.lang=(prompt('Məktub dili: AZ və ya EN','AZ')||'AZ').trim();
+  }
+  if(stage==='Offer'){
+    const when=prompt('Təklif / işə başlama tarixi və saatı (HR daxil edir):');
+    if(!when){await loadCandidates();render();return}
+    const location=prompt('İş ünvanı:');
+    if(!location){await loadCandidates();render();return}
+    const deadline=prompt('Namizədin cavab verməsi üçün son tarix (məs: 2026-12-05 18:00):');
+    if(!deadline){await loadCandidates();render();return}
+    const lang=(prompt('Məktub dili: AZ və ya EN','AZ')||'AZ').trim();
+    offer={offer_when:when,offer_location:location,offer_deadline:deadline,lang};
+  }
+  const c=S.cands.find(x=>x.id===id);
+  if(c&&stage==='Shortlisted'&&c.decision==='reject'){
+    reason=prompt('Sistem bu namizədi "Aşağı uyğunluq" saydı. Niyə shortlist-ə əlavə edirsiniz?')||'';
+  }
+  try{
+    const result=await api(`/api/candidates/${id}/stage`,{
+      method:'PATCH',json:{stage,reason,...offer}
+    });
+    const messages={
+      sent:stage==='Offer'
+        ?'Mərhələ yeniləndi. Təklif məktubu göndərildi.'
+        :'Mərhələ yeniləndi. Email göndərildi.',
+      failed:'Mərhələ yeniləndi, lakin email əməliyyatında xəta baş verdi.',
+      limited:'Mərhələ yeniləndi, lakin email göndəriş limiti dolub.',
+      skipped:(stage==='Offer'||stage==='Rejected')
+        ?'Mərhələ yeniləndi, lakin email göndərilmədi (SMTP qoşulmayıb, namizəd emaili yoxdur və ya təklif məlumatları natamamdır).'
+        :'Mərhələ yeniləndi.',
+      invalid_email:'Mərhələ yeniləndi, lakin namizədin email ünvanı yoxdur və ya yanlışdır.',
+      draft:'Mərhələ yeniləndi. Email qaralaması yaradıldı.',
+      unchanged:'Namizəd artıq bu mərhələdədir.'
+    };
+    toast((messages[result.mail_status]||'Mərhələ yeniləndi.')+(result.mail_detail&&result.mail_status!=='sent'?' Səbəb: '+result.mail_detail:''));
+  }catch(e){toast(e.message)}
+  await loadCandidates();render();
+  if(S.detail&&S.detail.id===id) openDrawer(id,true);
+}
+
+/* ---------------- yükləmə və irəliləyiş ---------------- */
+const drop=$('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{$('files').files=e.dataTransfer.files});
+$('btnUpload').onclick=async()=>{
+  const files=$('files').files;
+  if(!S.vid||!files.length) return toast('Əvvəl fayl seçin');
+  const fd=new FormData(); for(const f of files) fd.append('files',f);
+  fd.append('crossborder',$('uploadAIConsent').checked?'1':'');
+  $('btnUpload').disabled=true;
+  try{
+    const res=await api(`/api/vacancies/${S.vid}/candidates`,{method:'POST',body:fd});
+    const skipped=res.filter(r=>r.status==='skipped');
+    if(skipped.length) toast(skipped.map(s=>`${s.filename}: ${s.error}`).join('\n'));
+    $('files').value='';
+    $('uploadAIConsent').checked=false;
+    const manual=res.filter(r=>r.status==='manual_review').length;
+    if(manual) toast(`${manual} CV AI razılığı qeydə alınmadığı üçün HR baxışında saxlanıldı`);
+  }catch(e){toast(e.message)}
+  $('btnUpload').disabled=false;
+  await loadCandidates();render();checkProgress(true);
+};
+async function checkProgress(restart){
+  clearTimeout(S.poll);
+  if(!S.vid) return;
+  let p; try{p=await api(`/api/vacancies/${S.vid}/progress`)}catch(e){return}
+  const box=$('progressBox');
+  if(p.pending>0){
+    S.wasPending=true;
+    box.classList.remove('hidden');
+    $('progBar').style.width=(p.total?p.finished/p.total*100:0)+'%';
+    $('progText').textContent=`${p.finished} / ${p.total} CV emal olundu${p.error?`, ${p.error} xəta`:''}`;
+    if(p.finished!==S.lastFinished){S.lastFinished=p.finished;await loadCandidates();render()}
+    S.poll=setTimeout(()=>checkProgress(false),2000);
+  }else{
+    if(S.wasPending){
+      S.wasPending=false;
+      box.classList.remove('hidden');
+      $('progBar').style.width='100%';
+      $('progText').textContent=`Hazırdır: ${p.done} CV analiz olundu${p.error?`, ${p.error} xəta`:''}`;
+      await loadCandidates();render();loadVacancies(S.vid).catch(()=>{});
+      setTimeout(()=>box.classList.add('hidden'),4000);
+    }
+    S.lastFinished=-1;
+  }
+}
+async function reprocess(id){await api(`/api/candidates/${id}/reprocess`,{method:'POST'});await loadCandidates();render();checkProgress(true)}
+
+/* ---------------- yuxarı düymələr ---------------- */
+$('btnXlsx').onclick=()=>S.vid&&(location.href=`/api/vacancies/${S.vid}/export.xlsx`);
+$('btnCsv').onclick=()=>S.vid&&(location.href=`/api/vacancies/${S.vid}/export`);
+$('btnRescore').onclick=async()=>{
+  if(!confirm('Bütün CV-lər cari kriteriyalara görə yenidən qiymətləndirilsin? CV-lər təkrar oxunmur, yalnız qiymətləndirmə təkrarlanır.')) return;
+  const r=await api(`/api/vacancies/${S.vid}/rescore`,{method:'POST'});
+  toast(`${r.queued} namizəd növbəyə qoyuldu`);await loadCandidates();render();checkProgress(true);
+};
+$('btnArchive').onclick=async()=>{
+  const v=vac(); const to=v.status==='archived'?'open':'archived';
+  if(to==='archived'&&!confirm(`"${v.title}" arxivə köçürülsün? Vakansiya və namizədləri "Arxiv" tabına keçəcək, siyahılarda görünməyəcək. İstənilən vaxt geri qaytarmaq olar.`))return;
+  try{await api(`/api/vacancies/${v.id}/status`,{method:'POST',json:{status:to}})}catch(e){toast(e.message);return}
+  S.openArchived=null;
+  if(to==='archived'){toast('Vakansiya arxivə köçürüldü');S.vid=null;await loadVacancies();setView('archive')}
+  else{toast('Vakansiya yenidən aktivdir');await loadVacancies(v.id)}
+};
+async function renderArchive(){
+  const root=$('view-archive');
+  try{S.vacancies=await api('/api/vacancies')}catch(e){}
+  const arc=S.vacancies.filter(v=>v.status==='archived');
+  root.innerHTML=`<div class="card"><h3>Arxiv</h3>
+    <p class="small muted" style="margin-top:0">"Arxivə at" basılan vakansiyalar burada saxlanılır. Onların namizədləri Namizədlər, Lövhə və Müsahibələr siyahılarında görünmür. "Aç" ilə baxa, "Yenidən aktiv et" ilə geri qaytara bilərsiniz.</p>
+    ${arc.length?`<div class="tablewrap"><table><thead><tr><th>Vakansiya</th><th>Namizəd</th><th>Yaradılıb</th><th></th></tr></thead><tbody>${arc.map(v=>`<tr><td><b>${esc(v.title)}</b></td><td>${v.candidate_count}</td><td>${esc(fmtDate(v.created_at))}</td>
+      <td style="white-space:nowrap"><button class="sec" onclick="openArchived(${v.id})">Aç</button> <button class="sec wr" onclick="unarchive(${v.id})">Yenidən aktiv et</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="muted">Arxivdə vakansiya yoxdur.</div>'}</div>`;
+}
+/* ---------------- Səbət: silinən namizədlər ---------------- */
+S.trashSel=new Set();
+async function renderTrash(){
+  const root=$('view-trash');
+  let d;try{d=await api('/api/trash')}catch(e){root.innerHTML=`<div class="card"><div class="warnbox">${esc(e.message)}</div></div>`;return}
+  S.trashItems=d.items;S.trashSel=new Set([...S.trashSel].filter(id=>d.items.some(i=>i.id===id)));
+  const n=S.trashSel.size, all=d.items.length;
+  root.innerHTML=`<div class="card"><h3>Səbət</h3>
+    <div class="hint">💡 Silinən namizədlər əvvəlcə buraya düşür və <b>${d.days} gün</b> saxlanılır, sonra avtomatik həmişəlik silinir. Səbətdəki namizəd heç bir siyahıda, axtarışda və hesabatda görünmür, onun dəvət linkləri işləmir. <b>Bərpa et</b>: namizəd bütün qeydləri və tarixçəsi ilə öz vakansiyasına qayıdır. Silinərkən ləğv olunan müsahibə dəvətləri bərpa olunmur, lazım olsa yenidən dəvət edin. <b>Həmişəlik sil</b>: CV faylı və bütün məlumat silinir, geri qaytarmaq olmur.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+      <button class="sec" onclick="trashAct('restore',true)" ${all?'':'disabled'}>Hamısını bərpa et (${all})</button>
+      <button class="del" onclick="trashAct('purge',true)" ${all?'':'disabled'}>Hamısını həmişəlik sil (${all})</button>
+      <button class="sec" onclick="trashAct('restore',false)" ${n?'':'disabled'}>Seçilənləri bərpa et (${n})</button>
+      <button class="del" onclick="trashAct('purge',false)" ${n?'':'disabled'}>Seçilənləri həmişəlik sil (${n})</button>
+    </div>
+    ${all?`<div class="tablewrap"><table><thead><tr><th><input type="checkbox" aria-label="Hamısını seç" onchange="trashSelAll(this.checked)" ${n&&n===all?'checked':''}></th><th>Namizəd</th><th>Vakansiya</th><th>Silinib</th><th>Kim sildi</th><th>Qalan gün</th></tr></thead><tbody>${d.items.map(i=>`<tr>
+      <td><input type="checkbox" aria-label="Seç" ${S.trashSel.has(i.id)?'checked':''} onchange="trashSel(${i.id},this.checked)"></td>
+      <td><b>${esc(S.blind?'#'+i.candidate_id:(i.name||'#'+i.candidate_id))}</b>${S.blind?'':`<div class="small muted">${esc(i.email||'')}</div>`}</td>
+      <td>${i.vacancy_exists?esc(i.vacancy):'<span class="badge bad" title="Vakansiya silinib: bərpa mümkün deyil">vakansiya silinib</span>'}</td>
+      <td>${esc(fmtDate(i.deleted_at))}</td><td>${esc(i.deleted_by||'')}</td><td>${i.days_left}</td></tr>`).join('')}</tbody></table></div>`:'<div class="muted">Səbət boşdur.</div>'}</div>`;
+}
+function trashSel(id,on){on?S.trashSel.add(id):S.trashSel.delete(id);renderTrash()}
+function trashSelAll(on){S.trashSel=new Set(on?(S.trashItems||[]).map(i=>i.id):[]);renderTrash()}
+function trashAct(kind,all){return once('trash',async()=>{
+  const ids=[...S.trashSel], cnt=all?(S.trashItems||[]).length:ids.length;
+  if(!cnt)return;
+  if(kind==='purge'&&!confirm(`${cnt} namizəd CV faylı və bütün məlumatı ilə HƏMİŞƏLİK silinəcək. Geri qaytarmaq olmur. Davam edək?`))return;
+  if(kind==='restore'&&!confirm(`${cnt} namizəd öz vakansiyasına bərpa olunsun?`))return;
+  try{const r=await api(`/api/trash/${kind}`,{method:'POST',json:all?{all:true}:{ids}});
+    if(kind==='purge')toast(`Həmişəlik silindi: ${r.purged}`);
+    else toast(`Bərpa olundu: ${r.restored}`+(r.failed&&r.failed.length?` · bərpa olunmadı: ${r.failed.map(f=>(f.name||'#')+' ('+f.reason+')').join(', ')}`:''));
+    S.trashSel.clear();await renderTrash();if(S.vid){loadCandidates().then(()=>{}).catch(()=>{});loadVacancies(S.vid).catch(()=>{})}
+  }catch(e){toast(e.message)}})}
+async function openArchived(id){S.openArchived=id;await loadVacancies(id);setView('list')}
+async function unarchive(id){try{await api(`/api/vacancies/${id}/status`,{method:'POST',json:{status:'open'}});toast('Vakansiya yenidən aktivdir');S.openArchived=null;await loadVacancies(id);setView('list')}catch(e){toast(e.message)}}
+
+/* ---------------- vakansiya formu ---------------- */
+function mustRow(n='',d=''){
+  const e=document.createElement('div');e.className='row';
+  e.innerHTML=`<div class="name"><input aria-label="Tələb" placeholder="Tələb (məs: Python bilgisi)" value="${esc(n)}"></div>
+  <div class="desc"><input aria-label="Təsvir" placeholder="Təsvir (məs: ən azı 1 real layihə)" value="${esc(d)}"></div>
+  <button class="del" type="button">Sil</button>`;
+  e.querySelector('.del').onclick=()=>e.remove();return e;
+}
+function scoredRow(n='',d='',w=''){
+  const e=document.createElement('div');e.className='row';
+  e.innerHTML=`<div class="name"><input aria-label="Meyar" placeholder="Meyar (məs: İngilis dili)" value="${esc(n)}"></div>
+  <div class="desc"><input aria-label="Təsvir" placeholder="Təsvir (məs: yazılı və şifahi, sertifikat üstünlükdür)" value="${esc(d)}"></div>
+  <div class="w"><input aria-label="Bal" type="number" min="0" max="100" placeholder="Bal" value="${w}"></div>
+  <button class="del" type="button">Sil</button>`;
+  e.querySelector('input[type=number]').oninput=updateTotal;
+  e.querySelector('.del').onclick=()=>{e.remove();updateTotal()};return e;
+}
+function updateTotal(){
+  let t=0;document.querySelectorAll('#scoredList .w input').forEach(i=>t+=Number(i.value)||0);
+  const el=$('total');el.textContent=t;el.className=t===100?'ok':'bad';
+}
+function fillForm(v){
+  $('vTitle').value=v?v.title:'';$('vDesc').value=v?v.description:'';
+  $('mustList').innerHTML='';$('scoredList').innerHTML='';
+  const c=v?v.criteria:{must_have:[{name:'',description:''}],scored:[{},{},{}],pass_score:60};
+  (c.must_have.length?c.must_have:[{}]).forEach(m=>$('mustList').appendChild(mustRow(m.name,m.description)));
+  c.scored.forEach(s=>$('scoredList').appendChild(scoredRow(s.name||'',s.description||'',s.weight??'')));
+  $('passScore').value=c.pass_score;updateTotal();
+}
+function openVacForm(v){
+  S.editing=v||null;
+  $('vacFormTitle').textContent=v?`Redaktə: ${v.title}`:'Yeni vakansiya';
+  fillForm(v);setView('vac');
+  $('btnDelVac').classList.toggle('hidden',!v);
+  $('verBox').classList.toggle('hidden',!v);
+  if(v) loadVersions();
+  $('pubBox').classList.add('hidden');
+  if(v) renderPub(v);
+}
+function renderPub(v){
+  const link=v.public_token?`${location.origin}/apply.html?t=${v.public_token}`:'';
+  const state=v.public_open
+    ?`<div class="pub"><b>Aktivdir.</b> Linki namizədlərə göndərin:<br><code id="pubLink">${esc(link)}</code>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="sec" onclick="copyPub()">Kopyala</button>
+      <button class="sec" onclick="setPublic(false)">Söndür</button>
+      <button class="sec" onclick="if(confirm('Köhnə link işləməyəcək. Yeni link yaradılsın?'))setPublic(true,true)">Linki yenilə</button></div></div>`
+    :`<button class="sec" onclick="setPublic(true)">Public linki aktiv et</button>`;
+  $('pubState').innerHTML=state+`<div class="small" style="margin-top:10px"><a href="/careers.html" target="_blank" rel="noopener">İctimai karyera səhifəsini aç</a> — dərc edilmiş bütün açıq vakansiyalar burada görünür.</div>`;
+}
+async function setPublic(enabled,rotate=false){
+  const v=S.editing; if(!v) return;
+  try{await api(`/api/vacancies/${v.id}/public`,{method:'POST',json:{enabled,rotate}});
+    await loadVacancies(v.id);const nv=vac();S.editing=nv;renderPub(nv);setView('vac');}
+  catch(e){toast(e.message)}
+}
+async function copyPub(){try{await navigator.clipboard.writeText($('pubLink').textContent);toast('Link kopyalandı')}catch(e){toast('Kopyalamaq alınmadı')}}
+async function loadVersions(){
+  const list=await api(`/api/vacancies/${S.editing.id}/versions`);
+  S.versions=list;
+  $('verList').innerHTML=list.map((x,i)=>{
+    const mc=x.criteria.must_have.length, sc=x.criteria.scored.length;
+    return `<div class="note" style="display:flex;gap:10px;align-items:center;justify-content:space-between">
+      <div><b>Versiya ${x.number}</b>${i===0?' <span class="badge ok">cari</span>':''} <span class="small muted">${fmtDate(x.created_at)}</span>
+      <div class="small muted">${esc(x.title)}: ${mc} mütləq tələb, ${sc} meyar, keçid balı ${x.criteria.pass_score}</div></div>
+      ${i===0?'':`<button class="sec" onclick="loadVersionIntoForm(${x.id})">Formaya yüklə</button>`}</div>`}).join('');
+}
+function loadVersionIntoForm(id){
+  const x=S.versions.find(v=>v.id===id); if(!x) return;
+  fillForm({title:x.title,description:x.description,criteria:x.criteria});
+  toast(`Versiya ${x.number} formaya yükləndi. Qaytarmaq üçün "Yadda saxla" basın.`);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('btnNew').onclick=()=>openVacForm();
+$('btnEdit').onclick=()=>openVacForm(vac());
+$('btnCancelVac').onclick=()=>{if(S.vid)setView('dash');else toast('Əvvəl vakansiya yaradın')};
+$('btnAddMust').onclick=()=>$('mustList').appendChild(mustRow());
+$('btnAddScored').onclick=()=>{$('scoredList').appendChild(scoredRow());updateTotal()};
+function readCriteria(){
+  const must=[...document.querySelectorAll('#mustList .row')].map(r=>{const [n,d]=r.querySelectorAll('input');return{name:n.value.trim(),description:d.value.trim()}}).filter(m=>m.name);
+  const scored=[...document.querySelectorAll('#scoredList .row')].map(r=>{const [n,d,w]=r.querySelectorAll('input');return{name:n.value.trim(),description:d.value.trim(),weight:Number(w.value)||0}}).filter(s=>s.name);
+  return{must_have:must,scored,pass_score:Number($('passScore').value)||60};
+}
+$('btnGen').onclick=async()=>{
+  $('genStatus').textContent='Yaradılır...';$('btnGen').disabled=true;
+  try{
+    const c=await api('/api/criteria/generate',{method:'POST',json:{title:$('vTitle').value,description:$('vDesc').value}});
+    $('mustList').innerHTML='';$('scoredList').innerHTML='';
+    c.must_have.forEach(m=>$('mustList').appendChild(mustRow(m.name,m.description)));
+    c.scored.forEach(s=>$('scoredList').appendChild(scoredRow(s.name,s.description,s.weight)));
+    $('passScore').value=c.pass_score;updateTotal();
+    $('genStatus').textContent='Layihə hazırdır. Yoxlayıb lazım olanı düzəldin.';
+  }catch(e){$('genStatus').textContent='';toast(e.message)}
+  $('btnGen').disabled=false;
+};
+$('btnSaveVac').onclick=async()=>{
+  const criteria=readCriteria(), title=$('vTitle').value.trim();
+  if(!title) return toast('Vakansiyanın adını yazın');
+  if(!criteria.scored.length) return toast('Ən azı bir qiymətləndirmə meyarı əlavə edin');
+  const total=criteria.scored.reduce((a,s)=>a+s.weight,0);
+  if(total!==100) return toast(`Ballar cəmi 100 olmalıdır (indi ${total})`);
+  const body={title,description:$('vDesc').value,criteria};
+  try{
+    let id;
+    if(S.editing){await api(`/api/vacancies/${S.editing.id}`,{method:'PUT',json:body});id=S.editing.id;
+      const n=(vac()||{}).candidate_count||0;
+      let q=null;
+      if(n>0&&confirm(`Dəyişikliklər yadda saxlandı. ${n} mövcud namizəd yeni kriteriyalara görə yenidən qiymətləndirilsin? (CV-lər təkrar oxunmur)`))
+        q=await api(`/api/vacancies/${id}/rescore`,{method:'POST'});
+      toast(q?`${q.queued} namizəd yenidən qiymətləndirilir`:'Yadda saxlandı. Mövcud namizədlər köhnə kriteriyalarla qalır; istəsəniz "Yenidən qiymətləndir" düyməsini basın.')}
+    else{id=(await api('/api/vacancies',{method:'POST',json:body})).id;toast('Vakansiya yaradıldı')}
+    S.view='dash';await loadVacancies(id);checkProgress(true);
+  }catch(e){toast(e.message)}
+};
+$('btnDelVac').onclick=async()=>{
+  const v=S.editing; if(!v) return;
+  if(!confirm(`"${v.title}" vakansiyası, ${v.candidate_count} namizəd, onların CV faylları, qeydləri və tarixçəsi həmişəlik silinəcək. Geri qaytarmaq olmur. Davam edək?`)) return;
+  try{await api(`/api/vacancies/${v.id}`,{method:'DELETE'});S.editing=null;S.vid=null;S.view='dash';toast('Vakansiya silindi');await loadVacancies()}
+  catch(e){toast(e.message)}
+};
+
+/* ---------------- namizəd paneli (drawer) ---------------- */
+async function openDrawer(id,keepTab,mode){
+  if(!S.interviewers&&S.user&&(S.user.role==="admin"||S.user.role==="hr"))await loadInterviewers();
+  if(!S.detail||S.detail.id!==id){S.similar=null;if(S.panelSel)S.panelSel.clear()}
+  if(mode) S.dmode=mode; else if(!keepTab) S.dmode='cand';
+  S.detail=await api(`/api/candidates/${id}`);
+  try{S.detail.references=await api(`/api/candidates/${id}/references`)}catch(e){S.detail.references=[]}
+  try{S.detail.x=await api(`/api/candidates/${id}/extras`)}catch(e){S.detail.x=null}
+  try{S.detail.portalMessages=await api(`/api/candidates/${id}/portal-messages`)}catch(e){S.detail.portalMessages=[]}
+  try{S.detail.portalDocuments=await api(`/api/candidates/${id}/portal-documents`)}catch(e){S.detail.portalDocuments=[]}
+  S.detail.dups=null;if(!document.body.classList.contains('viewer')){try{S.detail.dups=(await api(`/api/candidates/${id}/duplicates`)).items}catch(e){}}
+  S.detail.fb=null;if(!document.body.classList.contains('viewer')){try{S.detail.fb=(await api(`/api/candidates/${id}/feedback`)).items}catch(e){}}
+  if(!S.approvers&&!document.body.classList.contains('viewer')){try{S.approvers=await api('/api/approvers')}catch(e){S.approvers=[]}}
+  if(!keepTab) S.dtab=S.dmode==='int'?'sched':'view';
+  $('drawerWrap').classList.remove('hidden');
+  renderDrawer();
+}
+function closeDrawer(){$('drawerWrap').classList.add('hidden');S.detail=null}
+$('drawerBg').onclick=closeDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();$('modalWrap').classList.add('hidden')}});
+
+function renderDrawer(){
+  const c=S.detail; if(!c) return;
+  const intTabs=[['sched','Vaxt və status'],['score','Scorecard'],['qs',`Suallar (${(c.interview||[]).length})`],['result','Nəticə']];
+  const docs=(c.portalDocuments||[]).length, openQ=(c.portalMessages||[]).filter(x=>x.status==='open').length;
+  const mailTab=['mail',`Email (${(c.emails||[]).length})`];
+  const tabs=S.dmode==='int'
+    ? [...intTabs,mailTab,['appr',`Təsdiq${(c.x&&c.x.approvals.length)?' ('+c.x.approvals.length+')':''}`]]
+    : [['view','Baxış'],['sched','Vaxt və status'],mailTab,['portal',`Əlavə sənədlər (${docs}${openQ?' · '+openQ+' sual':''})`],['refs',`Referanslar (${(c.references||[]).length})`],['hist','Tarixçə']];
+  if(!tabs.some(t=>t[0]===S.dtab)) S.dtab=tabs[0][0];
+  const sc=screen(c);
+  const stageCtl=S.dmode==='int'
+    ? `<select class="stg" onchange="changeStage(${c.id},this.value)" aria-label="Müsahibə nəticəsi">${['Interview','Offer','Accepted','Rejected'].map(s=>`<option value="${s}" ${s===c.stage?'selected':''}>${STAGE_AZ[s]}</option>`).join('')}${['Interview','Offer','Accepted','Rejected'].includes(c.stage)?'':`<option selected disabled>${STAGE_AZ[c.stage]||c.stage}</option>`}</select>`
+    : (['Offer','Accepted','Rejected'].includes(c.stage)&&sc[0]==='int'
+      ? `<span class="badge ok" title="Nəticə Müsahibələr səhifəsində">Müsahibə · ${esc(STAGE_AZ[c.stage])}</span>`
+      : `<select class="stg" onchange="changeStage(${c.id},this.value)" aria-label="Seçim">${sc[0]==='proc'||sc[0]==='check'?`<option selected disabled>${sc[1]}</option>`:''}<option value="Interview" ${sc[0]==='int'?'selected':''}>Müsahibə</option><option value="New" ${sc[0]==='no'?'selected':''}>Keçmədi</option></select>`);
+  $('drawer').innerHTML=`
+    <div class="dh">${ring(c,true)}
+      <div style="flex:1;min-width:0"><h2>${esc(dname(c))}</h2>
+        ${S.blind?'':`<div class="contact">${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:''}${c.phone?`<span>${esc(c.phone)}</span>`:''}</div>`}
+        <div style="margin-top:4px">${decBadge(c)}${c.talent?` <span class="badge ok" title="Namizəd gələcək vakansiyalar üçün saxlanılmasına razılıq verib">Talent pool, ${esc(c.talent_until)} tarixinədək</span>`:''}</div></div>
+      ${stageCtl}
+      ${S.dmode==='int'?'':`<button class="sec wr" onclick="openMove(${c.id})">Köçür</button>`}
+      <button class="sec" onclick="closeDrawer()" aria-label="Bağla">Bağla</button>
+    </div>
+    <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${S.dtab===k}" class="${S.dtab===k?'active':''}" onclick="S.dtab='${k}';renderDrawer()">${l}</button>`).join('')}</div>
+    ${S.dmode==='int'?'<div class="hint" style="margin:8px 16px 0">Bu pəncərədə müsahibə məlumatları və nəticə məktubları var (təklif, rədd). CV və əlavə sənədlər üçün namizədi <b>Namizədlər</b> səhifəsindən açın.</div>':''}
+    <div class="dbody">${drawerTab(c)}</div>`;
+}
+function dupBlock(c){
+  const d=c.dups; if(!d||!d.length) return '';
+  const strong=d.filter(x=>x.level==='same'), weak=d.filter(x=>x.level!=='same');
+  const row=x=>`<li>${x.same_vacancy?'<b>Bu vakansiyada başqa fayl</b>':`<b>${esc(x.vacancy_title)}</b>`}: mərhələ ${STAGE_AZ[x.stage]||esc(x.stage)}${x.total!=null?`, bal ${x.total}`:''}, ${fmtDate(x.created_at).slice(0,10)} <span class="muted">(${x.reasons_az.map(esc).join(', ')})</span> <button class="ghost" onclick="openDrawer(${x.id})">Aç</button></li>`;
+  return `<div class="warnbox"><b>${strong.length?'Bu şəxs başqa müraciətlər də göndərib':'Ehtimal olunan təkrar müraciət'}</b>
+    ${strong.length?`<ul style="margin:6px 0 0;padding-left:18px">${strong.map(row).join('')}</ul>`:''}
+    ${weak.length?`<div class="small" style="margin-top:6px">Yalnız adı uyğun gələnlər (eyni şəxs olmaya bilər):</div><ul style="margin:4px 0 0;padding-left:18px">${weak.map(row).join('')}</ul>`:''}
+    <div class="small" style="margin-top:6px">Sistem heç nəyi avtomatik birləşdirmir və ya rədd etmir. Qərarı HR verir.</div></div>`;
+}
+function detNote(x){
+  const d=x&&x.det; if(!d) return '';
+  const mix=(d.llm_score!=null)?` Model: ${d.llm_score}, sinonim yoxlaması: ${d.det_score}.`:'';
+  return `<div class="small muted" style="margin-top:2px">🔎 ${esc(d.text)}${mix}${d.conflict?' <b>Model və yoxlama ziddir, əllə baxın.</b>':''}</div>`;
+}
+function drawerTab(c){
+  const a=c.analysis;
+  if(S.dtab==='view'){
+    if(!a) return c.status==='manual_review'?`<div class="warnbox"><b>AI analizi aparılmayıb.</b><br>Namizədin xarici AI xidmətlərinə məlumat ötürülməsi üçün ayrıca razılığı sistemdə qeydə alınmayıb. Razılığın alındığını və sənədləşdirildiyini yoxlamadan aşağıdakı əməliyyatı etməyin.</div>
+      <label class="small" for="aiConsentEvidence">Razılıq sənədinin / reyestr qeydinin istinadı</label>
+      <input id="aiConsentEvidence" placeholder="Məs: consent_2026_11_27.pdf / qeyd №..." style="width:100%">
+      <button onclick="authorizeAI(${c.id})">Razılığı təsdiqlə və AI analizini başlat</button>
+      <p class="small muted">Razılıq yoxdursa, CV-ni əl ilə nəzərdən keçirin. Sistem namizədi avtomatik rədd etmir.</p>${delCandBtn(c)}`:
+      `<div class="empty">${c.status==='error'?esc(c.error):'Analiz gözlənilir...'}</div>${c.status==='error'?delCandBtn(c):''}`;
+    const e=c.extracted||{};
+    return `
+    <div style="margin:8px 0"><button class="sec" onclick="findSimilar(${c.id})">Oxşar namizədləri tap</button></div>
+    ${similarBlock(c)}
+    ${dupBlock(c)}
+    ${(a.flags||[]).includes('injection')?'<div class="warnbox">Bu CV-də modelə ünvanlanmış şübhəli mətn aşkarlandı (məs. "yüksək bal ver"). Qiymətləndirməyə etibar etməzdən əvvəl CV-ni əllə oxuyun.</div>':''}
+    ${(a.flags||[]).includes('pdf_truncated')?'<div class="warnbox">Bu PDF çox uzundur: yalnız ilk səhifələri oxundu. Qalan hissədə vacib məlumat ola bilər, CV-ni əllə yoxlayın.</div>':''}
+    ${(a.flags||[]).includes('ocr_partial')?'<div class="warnbox">Bəzi skan olunmuş səhifələr oxuna bilmədi (OCR). Nəticə natamam ola bilər, CV-ni əllə yoxlayın.</div>':''}
+    <h4>Xülasə</h4><p style="margin:0">${esc(a.summary)}</p>
+    <p class="small muted" style="margin:6px 0 0">${esc(a.decision_reason||'')} Modelin əminliyi: ${({high:'yüksək',medium:'orta',low:'aşağı'})[a.confidence]||'orta'}.</p>
+    <h4>Mütləq tələblər</h4>
+    <ul style="margin:0;padding-left:18px">${a.must_have.map(m=>`<li>${m.met?'✅':'❌'} <b>${esc(m.name)}</b>: ${esc(m.evidence)}${qt(m)}${detNote(m)}</li>`).join('')||'<li class="muted">Tələb yoxdur</li>'}</ul>
+    <h4>Meyarlar üzrə ballar</h4>
+    ${a.scores.map(s=>`<div class="crit"><div class="line"><span>${esc(s.name)}</span><span>${s.score} / ${s.max}</span></div><div class="t"><i style="width:${s.max?s.score/s.max*100:0}%"></i></div><div class="small muted">${esc(s.reason)}</div>${detNote(s)}${qt(s)}</div>`).join('')}
+    ${quotesHint(c)}
+    ${feedbackBlock(c)}
+    <h4>CV-dən çıxarılanlar</h4>
+    ${e.years_experience?`<div class="small"><b>Təcrübə:</b> ${e.years_experience} il</div>`:''}
+    ${[['Bacarıqlar',e.skills],['Təhsil',e.education],['İş təcrübəsi',e.work_experience],['Layihələr',e.projects],['Dillər',e.languages],['Sertifikatlar',e.certifications]].filter(x=>x[1]&&x[1].length).map(([t,l])=>`<details style="margin:4px 0"><summary><b>${t}</b> (${l.length})</summary><ul style="margin:4px 0;padding-left:18px">${l.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></details>`).join('')}
+    <p class="small muted" style="margin-top:16px">${c.source==='public'?'Namizəd CV-ni public müraciət formu ilə göndərib. ':''}${c.delete_after?`Şəxsi məlumatlar ${esc(c.delete_after)} tarixində avtomatik silinəcək.`:''}</p>
+    ${delCandBtn(c)}`;
+  }
+  if(S.dtab==='sched') return schedBlock(c);
+  if(S.dtab==='score') return scoreBlock(c);
+  if(S.dtab==='qs'){
+    return `<p class="muted small" style="margin-top:0">Suallar namizədin zəif və ya dəlilsiz qalan meyarlarına görə yaradılır. Hər sualın altında namizədin cavabını, ona <b>şərhinizi</b> və <b>0–100 bal</b> yazın, sonra "Sualları saxla" basın. Ümumi bal <b>Nəticə</b> tabında hesablanır.</p>
+    <button onclick="genQuestions(${c.id})" id="btnQ" ${a?'':'disabled'}>${c.interview.length?'AI sualları əlavə et':'Müsahibə suallarını yarat'}</button>
+    ${questions9(c)}`;
+  }
+  if(S.dtab==='result') return resultBlock(c);
+  if(S.dtab==='mail'){
+    const m=S.mail||{};
+    const KIND={invite:'Dəvət',reject:'Rədd',offer:'Təklif',candidate_offer:'Təklif məktubu',candidate_rejected:'Təəssüf məktubu',slot_declined:'Müsahibə vaxtı uyğun deyil',slot_booked:'Müsahibə vaxtı təsdiqləndi',talent_invite:'Talent pool razılığı',ack:'Təsdiq (avtomatik)',status_update:'Status yeniliyi',custom:'Məktub'};
+    const ST={draft:['Qaralama','warn'],sending:['Göndərilir','warn'],sent:['Göndərildi','ok'],failed:['Göndərilmədi','bad'],uncertain:['Çatıb-çatmadığı məlum deyil','warn'],superseded:['Aktuallığını itirib','warn']};
+    const noMail=c.email?'':'<div class="warnbox">CV-dən email tapılmayıb: məktub yaratmaq mümkün deyil.</div>';
+    const cfg=m.configured?'':'<div class="warnbox">SMTP qurulmayıb: məktubu sistemdən göndərmək olmur. Qaralamanı yazıb email proqramında aça bilərsiniz. Quraşdırma: README, "Email" bölməsi.</div>';
+    const cards=(c.emails||[]).map(e=>{
+      const st=ST[e.status]||[e.status,'warn'];
+      const editableKinds=['invite','reject','offer','talent_invite','custom','status_update'];
+      if(editableKinds.includes(e.kind)&&(e.status==='draft'||e.status==='failed')){
+        return `<div class="note" data-mail="${e.id}"><div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><b>${KIND[e.kind]||e.kind}</b><span class="badge ${st[1]}">${st[0]}</span></div>
+        <div class="small muted">Kimə: ${esc(e.to_email)}${e.error?' · '+esc(e.error):''}</div>
+        <input id="ms${e.id}" style="width:100%;margin-top:6px" value="${esc(e.subject)}" aria-label="Mövzu">
+        <textarea id="mb${e.id}" rows="10" style="margin-top:6px" aria-label="Mətn">${esc(e.body)}</textarea>
+        <div class="wr" style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">
+          <button onclick="sendDraft(${e.id})" ${m.configured?'':'disabled'}>Təsdiqlə və göndər</button>
+          <button class="sec" onclick="saveDraft(${e.id}).then(()=>toast('Saxlandı')).catch(x=>toast(x.message))">Yadda saxla</button>
+          <button class="sec" onclick="mailtoDraft(${e.id})">Email proqramında aç</button>
+          <button class="sec del" onclick="delDraft(${e.id})">Sil</button></div></div>`;
+      }
+      return `<div class="note"><div style="display:flex;gap:8px;justify-content:space-between"><b>${KIND[e.kind]||e.kind}</b><span class="badge ${st[1]}">${st[0]}</span></div>
+        <div class="small muted">${fmtDate(e.sent_at||e.created_at)} · ${esc(e.to_email)}${e.approved_by?' · təsdiq: '+esc(e.approved_by):''}${e.error?' · '+esc(e.error):''}</div>
+        <details><summary class="small">${esc(e.subject)}</summary><div style="white-space:pre-wrap;margin-top:6px">${esc(e.body)}</div></details></div>`;
+    }).join('');
+    return `<p class="muted small" style="margin-top:0">Şablondan qaralama yaradın, mətni düzəldin və "Təsdiqlə və göndər" basın. Əl ilə yaradılan məktublar sizin təsdiqinizlə göndərilir.${S.dmode==='int'?' Yuxarıdakı seçimdə mərhələni <b>Təklif</b> və ya <b>Rədd edilib</b> etdikdə nəticə məktubu avtomatik göndərilir.':''}</p>
+    ${noMail}${cfg}
+    <div class="wr" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <select id="mailLang" aria-label="Dil" style="width:auto"><option value="">Dil: avtomatik</option><option value="az">Azərbaycanca</option><option value="en">English</option></select>
+      <button class="sec" onclick="newDraft('invite')" ${c.email?'':'disabled'}>Müsahibəyə dəvət</button>
+      ${S.dmode==='int'?`<button class="sec" onclick="newDraft('reject')" ${c.email?'':'disabled'}>Rədd cavabı</button>
+      <button class="sec" onclick="newDraft('offer')" ${c.email?'':'disabled'}>Təklif</button>
+      ${(c.stage==='Offer'||c.stage==='Rejected')?`<button class="sec" onclick="resendResult(${c.id})" title="Mərhələni dəyişmədən ${c.stage} məktubunu yenidən göndərir">${c.stage==='Offer'?'Təklif':'Rədd'} məktubunu yenidən göndər</button>`:''}`:''}
+      ${S.dmode!=='int'&&!c.talent?`<button class="sec" onclick="newDraft('talent_invite')" ${c.email?'':'disabled'} title="Namizədə CV-sini gələcək vakansiyalar üçün saxlamaq üçün razılıq linki göndərir">Talent pool razılığı istə</button>`:''}</div>
+    ${S.dmode==='int'?'':'<div class="small muted" style="margin-top:6px">Müsahibə nəticəsi məktubları (təklif, rədd) <b>Müsahibələr</b> səhifəsindən göndərilir: namizədin adına klikləyin → Email tabı.</div>'}
+    <h4>Göndəriş tarixçəsi</h4>${cards||'<div class="muted">Hələ məktub yoxdur.</div>'}`;
+  }
+  if(S.dtab==='portal'){
+    const link=c.x&&c.x.track_link;
+    const msgs=(c.portalMessages||[]).map(m=>`<div class="note">
+      <div class="small muted">${fmtDate(m.created_at)} · Namizəd</div>
+      <div style="white-space:pre-wrap;margin:6px 0">${esc(m.body)}</div>
+      ${m.answer?`<div class="wr"><b>HR cavabı</b><p style="white-space:pre-wrap">${esc(m.answer)}</p><div class="small muted">${esc(m.answered_by||'')} · ${fmtDate(m.answered_at)}</div></div>`:
+      `<textarea id="pa${m.id}" rows="3" placeholder="Namizədə cavab yazın"></textarea><button onclick="answerPortal(${c.id},${m.id})">Cavabı göndər</button>`}
+    </div>`).join('');
+    const docs=(c.portalDocuments||[]).map(d=>`<div class="note"><a href="/api/candidates/${c.id}/portal-documents/${d.id}" target="_blank" rel="noopener">${esc(d.filename)}</a><div class="small muted">${fmtDate(d.uploaded_at)} · ${d.size_bytes} bayt</div></div>`).join('');
+    return `<div class="hint">Namizəd sistemə daxil olmur: ona göndərilən <b>hər məktubun sonunda</b> şəxsi portal linki olur. Namizəd o linkdən sual yaza və əlavə sənəd (diplom, sertifikat və s.) göndərə bilər. Yeni sənəd və ya sual gələndə sizə email gəlir və burada görünür.${link?`<br>Portal linki: <a href="${esc(link)}" target="_blank" rel="noopener">aç</a> · <button class="ghost" onclick="copyText('${esc(link)}')">Kopyala</button>`:''}</div>
+      <h4>Namizədin əlavə sənədləri</h4>${docs||'<div class="muted">Əlavə sənəd yoxdur.</div>'}
+      <h4>Namizədin sualları</h4>${msgs||'<div class="muted">Portal vasitəsilə sual göndərilməyib.</div>'}
+      <p class="small muted">Cavablar namizədin status portalında görünür. Buradan göndərilən cavablar tarixçədə qeydə alınır.</p>`;
+  }
+  if(S.dtab==='refs'){
+    const rows=(c.references||[]).map(r=>`<div class="note">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(r.full_name)}</b><span class="badge ${r.status==='verified'?'ok':r.status==='concern'?'bad':'warn'}">${({pending:'Gözləyir',contacted:'Əlaqə saxlanılıb',verified:'Təsdiqlənib',unavailable:'Əlçatan deyil',concern:'Narahatlıq var'})[r.status]||r.status}</span></div>
+      <div class="small muted">${esc([r.job_title,r.organization,r.relationship].filter(Boolean).join(' · '))}</div>
+      <div class="small">${r.email?esc(r.email):''}${r.phone?' · '+esc(r.phone):''}</div>
+      ${r.notes?`<p style="white-space:pre-wrap">${esc(r.notes)}</p>`:''}
+      <div class="small muted">${r.checked_by?'Yoxlayan: '+esc(r.checked_by):''}${r.checked_at?' · '+fmtDate(r.checked_at):''}</div>
+      <div class="grid2" style="margin-top:8px"><select id="rs${r.id}" aria-label="Referans yoxlama statusu"><option value="pending" ${r.status==='pending'?'selected':''}>Gözləyir</option><option value="contacted" ${r.status==='contacted'?'selected':''}>Əlaqə saxlanılıb</option><option value="verified" ${r.status==='verified'?'selected':''}>Təsdiqlənib</option><option value="unavailable" ${r.status==='unavailable'?'selected':''}>Əlçatan deyil</option><option value="concern" ${r.status==='concern'?'selected':''}>Narahatlıq var</option></select><button class="sec" onclick="saveReference(${r.id})">Yoxlama nəticəsini saxla</button></div>
+      <textarea id="rn${r.id}" rows="2" placeholder="Yoxlama qeydi / nəticə" style="margin-top:6px">${esc(r.notes||'')}</textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="sec del" onclick="removeReference(${r.id})">Sil</button></div>
+    </div>`).join('');
+    return `<p class="small muted">Referans şəxsin əlaqə məlumatını namizədin razılığı ilə daxil edin. Statusu HR özü təsdiqləyir; sistem referans şəxslə avtomatik əlaqə saxlamır.</p>
+      <div class="card" style="padding:12px"><h4 style="margin-top:0">Yeni referans əlavə et</h4>
+      <input id="refName" placeholder="Ad və soyad *" style="width:100%;margin:4px 0">
+      <div class="grid2"><input id="refOrg" placeholder="Şirkət / təşkilat"><input id="refJob" placeholder="Vəzifə"></div>
+      <div class="grid2"><input id="refEmail" placeholder="Email"><input id="refPhone" placeholder="Telefon"></div>
+      <input id="refRel" placeholder="Namizədlə əlaqəsi (məs: əvvəlki rəhbər)" style="width:100%;margin:4px 0">
+      <select id="refStatus" style="width:100%;margin:4px 0"><option value="pending">Gözləyir</option><option value="contacted">Əlaqə saxlanılıb</option><option value="verified">Təsdiqlənib</option><option value="unavailable">Əlçatan deyil</option><option value="concern">Narahatlıq var</option></select>
+      <textarea id="refNotes" rows="3" placeholder="Yoxlama qeydi / nəticə" style="width:100%;margin:4px 0"></textarea>
+      <button onclick="addReference(${c.id})">Referansı yadda saxla</button></div>
+      <h4>Referans yoxlamalarının tarixçəsi</h4>${rows||'<div class="muted">Hələ referans əlavə edilməyib.</div>'}`;
+  }
+  if(S.dtab==='appr') return apprBlock(c);
+  if(S.dtab==='hist'){
+    const icon={stage:'Mərhələ',note:'Qeyd',created:'Yükləndi',analyzed:'Analiz',rescored:'Yenidən qiymət',error:'Xəta',warning:'Xəbərdarlıq',interview:'Müsahibə',email:'Email',consent:'Razılıq',moved:'Köçürmə',approval:'Təsdiq',feedback:'HR rəyi'};
+    return `<ul class="tl">${c.history.map(h=>`<li><b>${icon[h.event]||h.event}</b> <span class="small muted">${fmtDate(h.created_at)}${h.actor?' · '+esc(h.actor):''}</span><div>${esc(h.detail)}</div></li>`).join('')}</ul>`;
+  }
+  return '';
+}
+async function addNote(id){
+  const t=$('noteText').value.trim(); if(!t) return;
+  try{await api(`/api/candidates/${id}/notes`,{method:'POST',json:{text:t}});await openDrawer(id,true)}catch(e){toast(e.message)}
+}
+async function authorizeAI(id){
+  const evidence=$('aiConsentEvidence').value.trim();
+  if(evidence.length<5)return toast('Razılıq sənədinin/reyestrinin istinadını daxil edin');
+  if(!confirm('Namizədin ayrıca xarici AI/transsərhəd ötürmə razılığını yoxladığınızı təsdiq edirsiniz?'))return;
+  try{await api(`/api/candidates/${id}/authorize-ai`,{method:'POST',json:{evidence}});toast('Razılıq qeydə alındı, AI emalı növbəyə qoyuldu');await loadCandidates();await openDrawer(id,true)}
+  catch(e){toast(e.message)}
+}
+async function answerPortal(cid,mid){
+  const answer=$('pa'+mid).value.trim();if(!answer)return toast('Cavab boş ola bilməz');
+  try{await api(`/api/candidates/${cid}/portal-messages/${mid}/answer`,{method:'POST',json:{answer}});await openDrawer(cid,true);S.dtab='portal';renderDrawer();toast('Cavab namizədə göndərildi')}
+  catch(e){toast(e.message)}
+}
+async function genQuestions(id){
+  $('btnQ').disabled=true;$('btnQ').textContent='Yaradılır...';
+  try{await api(`/api/candidates/${id}/interview-questions`,{method:'POST'});await openDrawer(id,true)}
+  catch(e){toast(e.message);await openDrawer(id,true)}
+}
+function referencePayload(id){
+  return {full_name:$('refName').value,organization:$('refOrg').value,job_title:$('refJob').value,email:$('refEmail').value,phone:$('refPhone').value,relationship:$('refRel').value,status:$('refStatus').value,notes:$('refNotes').value};
+}
+async function addReference(id){
+  try{await api(`/api/candidates/${id}/references`,{method:'POST',json:referencePayload(id)});await openDrawer(id,true);S.dtab='refs';renderDrawer();toast('Referans saxlanıldı')}
+  catch(e){toast(e.message)}
+}
+async function saveReference(rid){
+  const r=(S.detail.references||[]).find(x=>x.id===rid);if(!r)return;
+  try{await api(`/api/references/${rid}`,{method:'PATCH',json:{...r,status:$('rs'+rid).value,notes:$('rn'+rid).value}});await openDrawer(S.detail.id,true);S.dtab='refs';renderDrawer();toast('Referans yoxlaması yeniləndi')}
+  catch(e){toast(e.message)}
+}
+async function removeReference(rid){
+  if(!confirm('Referans qeydi silinsin?'))return;
+  try{await api(`/api/references/${rid}`,{method:'DELETE'});await openDrawer(S.detail.id,true);S.dtab='refs';renderDrawer()}
+  catch(e){toast(e.message)}
+}
+
+function delCandBtn(c){return `<div style="margin-top:10px"><button class="del" onclick="deleteCand(${c.id})">Namizədi sil (Səbətə)</button></div>`}
+async function deleteCand(id){
+  if(!confirm('Namizəd Səbətə atılsın? Səbətdən 30 gün ərzində bərpa etmək olar, sonra həmişəlik silinir.')) return;
+  await api(`/api/candidates/${id}`,{method:'DELETE'});toast('Namizəd Səbətə atıldı');closeDrawer();await loadCandidates();render();loadVacancies(S.vid).catch(()=>{});
+}
+async function newDraft(kind){
+  try{await api(`/api/candidates/${S.detail.id}/emails`,{method:'POST',json:{kind,lang:($('mailLang')||{}).value||''}});await openDrawer(S.detail.id,true)}
+  catch(e){toast(e.message)}
+}
+async function saveDraft(id){
+  await api(`/api/emails/${id}`,{method:'PUT',json:{subject:$('ms'+id).value,body:$('mb'+id).value}});
+}
+function sendDraft(id){return once('mail'+id,()=>sendDraft0(id))}
+async function sendDraft0(id){
+  const to=(S.detail.emails.find(e=>e.id===id)||{}).to_email;
+  if(!confirm(`Məktub ${to} ünvanına göndəriləcək və geri qaytarıla bilməz. Təsdiq edirsiniz?`)) return;
+  try{await saveDraft(id);await api(`/api/emails/${id}/send`,{method:'POST'});toast('Göndərildi')}
+  catch(e){toast(e.message)}
+  await openDrawer(S.detail.id,true);
+}
+async function delDraft(id){
+  if(!confirm('Qaralama silinsin?')) return;
+  try{await api(`/api/emails/${id}`,{method:'DELETE'})}catch(e){toast(e.message)}
+  await openDrawer(S.detail.id,true);
+}
+function mailtoDraft(id){
+  const e=S.detail.emails.find(x=>x.id===id);
+  location.href=`mailto:${encodeURIComponent(e.to_email)}?subject=${encodeURIComponent($('ms'+id).value)}&body=${encodeURIComponent($('mb'+id).value)}`;
+}
+
+/* ---------------- müqayisə ---------------- */
+const REC_AZ={strong_yes:'Güclü bəli',yes:'Bəli',no:'Xeyr',strong_no:'Qətiyyən xeyr'};
+$('btnCompare').onclick=async()=>{
+  const ids=[...S.selected];
+  if(ids.length<2||ids.length>4) return toast('2-4 namizəd seçin (cədvəlin solundakı xanalar)');
+  let d; try{d=await api(`/api/compare?ids=${ids.join(',')}`)}catch(e){return toast(e.message)}
+  if(d.candidates.filter(c=>c.analysis).length<2) return toast('Seçilənlər hələ analiz olunmayıb');
+  S.cmp={d,diffOnly:false}; renderCompare();
+};
+function renderCompare(){
+  const {d,diffOnly}=S.cmp, cs=d.candidates, cr=d.vacancy.criteria;
+  const num=(vals,hi=true)=>{const n=vals.filter(v=>typeof v==='number');if(n.length<2)return vals.map(()=>false);const m=hi?Math.max(...n):Math.min(...n);return n.every(v=>v===m)?vals.map(()=>false):vals.map(v=>v===m)};
+  const rows=[];
+  const sec=t=>rows.push(`<tr class="sec"><th colspan="${cs.length+1}">${t}</th></tr>`);
+  // vals: xam qiymətlər (fərq yoxlaması üçün), cells: göstərilən HTML, best: ən yaxşı işarəsi
+  const row=(label,vals,cells,best)=>{
+    const same=vals.every(v=>JSON.stringify(v)===JSON.stringify(vals[0]));
+    if(diffOnly&&same) return;
+    const b=best||vals.map(()=>false);
+    rows.push(`<tr><th>${label}</th>${cells.map((h,i)=>`<td class="${b[i]?'best':''}">${h}</td>`).join('')}</tr>`);
+  };
+  const A=c=>c.analysis||{must_have:[],scores:[],summary:''};
+  const E=c=>c.extracted||{};
+  sec('Ümumi');
+  {const v=cs.map(c=>c.status==='done'?c.total:null); row('Ümumi bal',v,cs.map(c=>c.status==='done'?`${c.total} / 100`:'—'),num(v));}
+  row('Qərar',cs.map(c=>c.decision),cs.map(decBadge));
+  row('Mərhələ',cs.map(c=>c.stage),cs.map(c=>STAGE_AZ[c.stage]||esc(c.stage)));
+  {const v=cs.map(c=>E(c).years_experience||0); row('Təcrübə',v,v.map(x=>x+' il'),num(v));}
+  if(cr.must_have.length){
+    sec('Mütləq tələblər');
+    cr.must_have.forEach(m=>{const v=cs.map(c=>{const x=A(c).must_have.find(y=>y.name===m.name);return x?!!x.met:null});
+      row(esc(m.name),v,v.map(x=>x===null?'—':x?'✅':'❌'));});
+  }
+  if(cr.scored.length){
+    sec('Meyarlar üzrə ballar');
+    cr.scored.forEach(sc=>{const v=cs.map(c=>{const x=A(c).scores.find(y=>y.name===sc.name);return x?x.score:null});
+      row(`${esc(sc.name)} <span class="muted">(/${sc.weight})</span>`,v,v.map(x=>x===null?'—':`${x}<div class="mini"><i style="width:${sc.weight?x/sc.weight*100:0}%"></i></div>`),num(v));});
+  }
+  if(cs.some(c=>c.scorecard)){
+    sec('Müsahibə (scorecard, 1-5)');
+    const v=cs.map(c=>c.scorecard&&c.scorecard.summary?c.scorecard.summary.overall:null);
+    row('Orta bal',v,cs.map((c,i)=>c.scorecard?(c.scorecard.summary&&v[i]!=null?`${v[i]} <span class="small muted">(${c.scorecard.summary.count} qiymət)</span>`:'<span class="small muted">Siz qiymət verəndən sonra görünəcək</span>'):'—'),num(v));
+    row('Tövsiyələr',cs.map(c=>c.scorecard&&c.scorecard.summary?c.scorecard.summary.recs:null),cs.map(c=>c.scorecard&&c.scorecard.summary?Object.entries(c.scorecard.summary.recs).map(([k,n])=>`${esc(REC_AZ[k]||k)}: ${n}`).join('<br>')||'—':'—'));
+  }
+  sec('CV-dən');
+  const skillSets=cs.map(c=>new Set((E(c).skills||[]).map(x=>x.trim().toLowerCase()).filter(Boolean)));
+  const orig=cs.map(c=>Object.fromEntries((E(c).skills||[]).map(x=>[x.trim().toLowerCase(),x.trim()])));
+  const common=[...skillSets[0]].filter(k=>skillSets.every(st=>st.has(k)));
+  if(common.length&&!diffOnly) rows.push(`<tr><th>Ortaq bacarıqlar</th><td colspan="${cs.length}"><div class="chips">${common.map(k=>`<span class="chip">${esc(orig[0][k])}</span>`).join('')}</div></td></tr>`);
+  {const only=cs.map((c,i)=>[...skillSets[i]].filter(k=>!cs.some((_,j)=>j!==i&&skillSets[j].has(k)))); 
+   row('Yalnız bunda olan bacarıqlar',only,only.map((l,i)=>l.length?`<div class="chips">${l.map(k=>`<span class="chip">${esc(orig[i][k])}</span>`).join('')}</div>`:'<span class="muted">—</span>'));}
+  row('Təhsil',cs.map(c=>E(c).education||[]),cs.map(c=>(E(c).education||[]).slice(0,2).map(esc).join('<br>')||'—'));
+  row('Dillər',cs.map(c=>E(c).languages||[]),cs.map(c=>(E(c).languages||[]).map(esc).join(', ')||'—'));
+  {const v=cs.map(c=>(E(c).projects||[]).length); row('Layihə sayı',v,v.map(String),num(v));}
+  {const v=cs.map(c=>(E(c).certifications||[]).length); row('Sertifikat sayı',v,v.map(String),num(v));}
+  sec('Qeydlər');
+  row('Xülasə',cs.map(c=>A(c).summary),cs.map(c=>`<span class="small">${esc(A(c).summary)}</span>`));
+  row('Qeyd sayı',cs.map(c=>c.notes_count),cs.map(c=>String(c.notes_count)));
+  if(cs.some(c=>c.duplicates!=null)) row('Başqa müraciətləri',cs.map(c=>c.duplicates),cs.map(c=>c.duplicates?`<span class="badge warn">${c.duplicates}</span>`:'—'));
+  const head=cs.map(c=>`<th><div style="display:flex;gap:8px;align-items:center">${ring(c)}<div><a href="#" onclick="event.preventDefault();$('modalWrap').classList.add('hidden');openDrawer(${c.id})">${esc(dname(c))}</a></div></div></th>`).join('');
+  $('modal').style.maxWidth='1100px';
+  $('modal').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Namizədlərin müqayisəsi <span class="muted small">${esc(d.vacancy.title)}</span></h3>
+    <div style="display:flex;gap:10px;align-items:center"><label class="small" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" ${diffOnly?'checked':''} onchange="S.cmp.diffOnly=this.checked;renderCompare()"> Yalnız fərqləri göstər</label><button class="sec" onclick="window.print()">Çap et</button><button class="sec" onclick="$('modalWrap').classList.add('hidden')">Bağla</button></div></div>
+    <div class="small muted" style="margin-top:4px">Yaşıl xana: sətir üzrə ən yaxşı nəticə.</div>
+    <div class="tablewrap" style="margin-top:10px"><table class="cmp"><thead><tr><th></th>${head}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${cs.length+1}" class="muted">Seçilənlər arasında fərq tapılmadı.</td></tr>`}</tbody></table></div>`;
+  $('modalWrap').classList.remove('hidden');
+}
+$('modalWrap').onclick=e=>{if(e.target.id==='modalWrap')e.target.classList.add('hidden')};
+
+/* ---------------- hesabatlar ---------------- */
+S.rep={scope:'one',days:0};
+async function renderReports(){
+  const el=$('view-reports'), r=S.rep;
+  const q=`vacancy_id=${r.scope==='all'?0:S.vid}&days=${r.days}`;
+  let d; try{d=await api(`/api/reports/hiring?${q}`)}catch(e){el.innerHTML=`<div class="card empty">${esc(e.message)}</div>`;return}
+  const f=x=>x==null?'—':x, pc=x=>x==null?'—':x+'%', dy=x=>x==null?'—':x+' gün';
+  const maxR=Math.max(1,...d.funnel.map(x=>x.reached));
+  const ctl=`<div class="rep-ctl"><select id="repScope"><option value="one" ${r.scope==='one'?'selected':''}>Bu vakansiya</option><option value="all" ${r.scope==='all'?'selected':''}>Bütün vakansiyalar</option></select>
+    <select id="repDays">${[[0,'Bütün dövr'],[30,'Son 30 gün'],[90,'Son 90 gün'],[180,'Son 180 gün'],[365,'Son 1 il']].map(([v,l])=>`<option value="${v}" ${r.days===v?'selected':''}>${l}</option>`).join('')}</select>
+    <button class="sec" type="button" onclick="location.href='/api/reports/hiring.csv?${q}'">CSV yüklə</button>
+    <span class="small muted">Dövr müraciət tarixinə görə seçilir.</span></div>`;
+  if(!d.totals.candidates){el.innerHTML=ctl+'<div class="card empty">Bu seçim üçün namizəd yoxdur.</div>';bindRep();return}
+  const tm=d.timings.find(t=>t.stage==='Offer')||{};
+  el.innerHTML=ctl+`
+  <div class="kpis">
+    <div class="kpi"><b>${d.totals.candidates}</b><span>müraciət</span></div>
+    <div class="kpi"><b>${d.totals.offers}</b><span>təklifə çatıb (${pc(d.funnel[3].conv_total)})</span></div>
+    <div class="kpi"><b>${f(tm.avg_days)}</b><span>müraciətdən təklifə orta gün${tm.n?` (${tm.n} nəfər)`:''}</span></div>
+    <div class="kpi"><b>${f(d.avg_days_to_first_offer)}</b><span>vakansiya açılandan ilk təklifə orta gün</span></div>
+    <div class="kpi"><b>${d.totals.rejected}</b><span>rədd edilib</span></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Mərhələlər üzrə konversiya</h3>
+      ${d.funnel.map(x=>`<div class="fun"><span>${STAGE_AZ[x.stage]}</span><div class="t"><i style="width:${x.reached/maxR*100}%"></i></div><div><b>${x.reached}</b> <span class="conv">${x.conv_prev!=null?`əvvəlkindən ${pc(x.conv_prev)}`:'bütün müraciətlər'}</span></div></div>`).join('')}
+      <div class="small muted" style="margin-top:8px">"Çatan" mərhələyə heç olmasa bir dəfə çatmış namizədlərdir. Mərhələni atlayanlar sonrakı mərhələyə görə sayılır.</div>
+      <div class="tablewrap" style="margin-top:10px"><table class="rep-tbl"><thead><tr><th>Mərhələ</th><th class="n">Hazırda burada</th><th class="n">Burada rədd edilən</th><th class="n">Ümumi müraciətdən</th></tr></thead><tbody>
+      ${d.funnel.map(x=>`<tr><td>${STAGE_AZ[x.stage]}</td><td class="n">${x.current}</td><td class="n">${x.dropped}</td><td class="n">${pc(x.conv_total)}</td></tr>`).join('')}</tbody></table></div>
+    </div>
+    <div class="card"><h3>İşə qəbul müddəti</h3>
+      <div class="small muted" style="margin-bottom:6px">Müraciət anından mərhələyə ilk çatana qədər (gün)</div>
+      <div class="tablewrap"><table class="rep-tbl"><thead><tr><th>Mərhələ</th><th class="n">Namizəd</th><th class="n">Orta</th><th class="n">Median</th></tr></thead><tbody>
+      ${d.timings.map(t=>`<tr><td>${STAGE_AZ[t.stage]}</td><td class="n">${t.n}</td><td class="n">${f(t.avg_days)}</td><td class="n">${f(t.median_days)}</td></tr>`).join('')}</tbody></table></div>
+      <div class="small muted" style="margin:12px 0 6px">Mərhələdə orta qalma (artıq başqa mərhələyə keçənlər)</div>
+      <div class="tablewrap"><table class="rep-tbl"><thead><tr><th>Mərhələ</th><th class="n">Keçid</th><th class="n">Orta</th><th class="n">Median</th></tr></thead><tbody>
+      ${d.in_stage.map(t=>`<tr><td>${STAGE_AZ[t.stage]}</td><td class="n">${t.n}</td><td class="n">${f(t.avg_days)}</td><td class="n">${f(t.median_days)}</td></tr>`).join('')}</tbody></table></div>
+    </div>
+  </div>
+  <div class="card"><h3>Mənbə effektivliyi</h3>
+    <div class="tablewrap"><table class="rep-tbl"><thead><tr><th>Mənbə</th><th class="n">Namizəd</th><th class="n">Orta bal</th><th class="n">Uyğundur</th><th class="n">Müsahibəyə çatan</th><th class="n">Təklifə çatan</th><th class="n">Rədd</th><th class="n">Müsahibəyə qədər</th></tr></thead><tbody>
+    ${d.sources.map(s=>`<tr><td>${esc(s.label)}${s.small?` <span class="badge pending" title="${d.totals.min_n}-dən az namizəd: nəticəyə ehtiyatla yanaşın">az nümunə</span>`:''}</td><td class="n">${s.candidates}</td><td class="n">${f(s.avg_score)}</td><td class="n">${pc(s.shortlist_rate)}</td><td class="n">${pc(s.interview_rate)}</td><td class="n">${pc(s.offer_rate)}</td><td class="n">${pc(s.rejected_rate)}</td><td class="n">${dy(s.avg_days_to_interview)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="small muted" style="margin-top:8px">Foizlər həmin mənbədən gələn namizədlərə görədir. "Uyğundur" yalnız analiz olunmuşlar üzrədir.</div>
+  </div>
+  ${r.scope==='all'||d.vacancies.length>1?`<div class="card"><h3>Vakansiyalar üzrə</h3><div class="tablewrap"><table class="rep-tbl"><thead><tr><th>Vakansiya</th><th>Status</th><th class="n">Namizəd</th><th class="n">Müsahibəyə</th><th class="n">Təklifə</th><th class="n">İlk təklifə qədər</th><th class="n">Açıqdır</th></tr></thead><tbody>
+    ${d.vacancies.map(v=>`<tr><td>${esc(v.title)}</td><td>${v.status==='archived'?'arxiv':'aktiv'}</td><td class="n">${v.candidates}</td><td class="n">${v.interviews}</td><td class="n">${v.offers}</td><td class="n">${dy(v.days_to_first_offer)}</td><td class="n">${dy(v.days_open)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+  <div class="small muted">Müddətlər namizədin tarixçəsindəki mərhələ dəyişikliklərindən hesablanır. Mərhələni əllə dəyişməyən namizədlər üçün vaxt yoxdur, onlar yalnız saylarda görünür.</div>`;
+  bindRep();
+}
+function bindRep(){
+  $('repScope').onchange=e=>{S.rep.scope=e.target.value;renderReports()};
+  $('repDays').onchange=e=>{S.rep.days=Number(e.target.value);renderReports()};
+}
+
+/* ---------------- başlanğıc ---------------- */
+const ROLE_AZ={admin:'admin',hr:'HR',viewer:'yalnız baxış'};
+async function start(){
+  try{
+    const st=await (await fetch('/api/auth-status')).json();
+    S.user=st.user;S.retention=st.retention_days;S.tzOff=Number.isFinite(st.tz_offset_hours)?st.tz_offset_hours:4;S.tzLabel=st.tz_label||'Bakı (UTC+4)';S.mail=st.mail||{};S.reset=!!st.reset_available;
+    $('forgotBox').classList.toggle('hidden',!S.reset);
+    $('regBox').classList.toggle('hidden',!st.register_open);
+    $('btnAccount').classList.toggle('hidden',!st.required);
+    $('btnLogout').classList.toggle('hidden',!st.required);
+    $('noAuth').classList.toggle('hidden',st.required);
+    if(st.required&&!st.authed){showLogin(st.sso||{});return}
+    const u=st.user||{};
+    document.body.classList.toggle('viewer',st.required&&u.role==='viewer');
+    $('btnUsers').classList.toggle('hidden',!(st.required&&u.role==='admin'));$('btnActivity').classList.toggle('hidden',!(st.required&&u.role==='admin'));$('btnBackup').classList.toggle('hidden',!(st.required&&u.role==='admin'));$('btnEmailDiag').classList.toggle('hidden',!(u.role==='admin'||!st.required));$('btnAppr').classList.toggle('hidden',!st.required);if(st.required){refreshAppr();clearInterval(window._ap);window._ap=setInterval(refreshAppr,120000)}
+    const staff=!st.required||u.role==='admin'||u.role==='hr';
+    $('btnPriv').classList.toggle('hidden',!staff);$('btnTalent').classList.toggle('hidden',!staff);
+    if(staff) refreshPrivBadge();
+    $('userLine').textContent=st.required?`${u.display_name||u.username} (${ROLE_AZ[u.role]||u.role})`:'';
+    const cal=new URLSearchParams(location.search).get('calendar');
+    if(cal){history.replaceState(null,'',location.pathname);toast(cal==='connected'?'Təqvim qoşuldu':cal==='denied'?'Təqvim icazəsi verilmədi':'Təqvimi qoşmaq alınmadı, yenidən cəhd edin')}
+    await boot();
+    if(staff) initMailbox();
+  }catch(e){toast('Serverə qoşulmaq alınmadı')}
+}
+start();
+
+/* ---------------- Backup management (admin) ---------------- */
+
+$('btnBackup').onclick = openBackup;
+
+async function openBackup(){
+    const modal = $('modal');
+
+    modal.innerHTML = '<h3>Ehtiyat nüsxələr</h3><p>Yüklənir...</p>';
+    $('modalWrap').classList.remove('hidden');
+
+    try {
+        const d = await api('/api/backup/status');
+        const o = d.oracle || {};
+        const files = d.files || [];
+        const jobs = o.jobs || [];
+
+        const states = {
+            pending:'Gözləyir / icradadır',
+            done:'Göndərilib',
+            failed:'Uğursuz'
+        };
+
+        modal.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+            <h3 style="margin:0">Ehtiyat nüsxələr</h3>
+            <button class="sec" onclick="$('modalWrap').classList.add('hidden')">Bağla</button>
+        </div>
+
+        <div class="kpis" style="margin:16px 0">
+            <div class="kpi">
+                <b>${d.enabled?'Aktiv':'Deaktiv'}</b>
+                <span>Lokal backup</span>
+            </div>
+            <div class="kpi">
+                <b>${o.enabled?'Aktiv':'Deaktiv'}</b>
+                <span>Oracle Cloud</span>
+            </div>
+            <div class="kpi">
+                <b>${Number(o.done||0)}</b>
+                <span>Göndərilib</span>
+            </div>
+            <div class="kpi">
+                <b>${Number(o.pending||0)}</b>
+                <span>Gözləyir / icradadır</span>
+            </div>
+            <div class="kpi">
+                <b>${Number(o.failed||0)}</b>
+                <span>Uğursuz</span>
+            </div>
+            <div class="kpi">
+                <b>${Number(d.keep_days||0)} gün</b>
+                <span>Lokal saxlanılma</span>
+            </div>
+        </div>
+
+        <p class="small muted">
+            Son lokal backup: ${esc(d.latest?.created||'Yoxdur')} (UTC)
+        </p>
+
+        ${d.last_ok===false?'<div class="warnbox">Son lokal backup uğursuz olub. Server jurnalını yoxlayın.</div>':''}
+
+        ${Number(o.failed||0)>0?'<div class="warnbox">Uğursuz Oracle göndərişləri mövcuddur.</div>':''}
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+            <button id="backupCreateBtn">Yeni backup yarat</button>
+            <button class="sec" id="backupRetryBtn"
+                ${o.enabled&&Number(o.failed)>0?'':'disabled'}>
+                Uğursuzları təkrar göndər
+            </button>
+            <button class="sec" id="backupRefreshBtn">Yenilə</button>
+        </div>
+
+        <h4>Lokal backup faylları</h4>
+
+        ${files.length?`
+        <div class="tablewrap">
+            <table>
+                <thead><tr>
+                    <th>Fayl</th>
+                    <th>Tarix (UTC)</th>
+                    <th>Ölçü</th>
+                    <th>Şifrələmə</th>
+                    <th></th>
+                </tr></thead>
+                <tbody>
+                ${files.map(f=>`
+                    <tr>
+                        <td style="overflow-wrap:anywhere">${esc(f.name)}</td>
+                        <td>${esc(f.created)}</td>
+                        <td>${Number(f.size_mb).toFixed(2)} MB</td>
+                        <td>${f.name.endsWith('.enc')?'Şifrəli':'Şifrəsiz'}</td>
+                        <td><a href="/api/backup/download/${encodeURIComponent(f.name)}">Endir</a></td>
+                    </tr>
+                `).join('')}
+                </tbody>
+            </table>
+        </div>`:'<div class="empty">Backup faylı yoxdur.</div>'}
+
+        <h4>Oracle göndəriş tarixçəsi</h4>
+
+        ${jobs.length?`
+        <div class="tablewrap">
+            <table>
+                <thead><tr>
+                    <th>Fayl</th>
+                    <th>Status</th>
+                    <th>Cəhd</th>
+                    <th>Xəta</th>
+                </tr></thead>
+                <tbody>
+                ${jobs.map(j=>`
+                    <tr>
+                        <td style="overflow-wrap:anywhere">${esc(j.name)}</td>
+                        <td>${esc(states[j.state]||j.state)}</td>
+                        <td>${Number(j.attempts||0)}</td>
+                        <td>${esc(j.error||'—')}</td>
+                    </tr>
+                `).join('')}
+                </tbody>
+            </table>
+        </div>`:'<div class="empty">Oracle göndəriş qeydi yoxdur.</div>'}
+
+        <p class="small muted">
+            Oracle statistikası lokal göndəriş növbəsinə əsaslanır.
+            Bərpa əməliyyatı təhlükəsizlik məqsədilə server terminalından aparılır.
+        </p>`;
+
+        $('backupCreateBtn').onclick = createBackupUI;
+        $('backupRetryBtn').onclick = retryBackupUI;
+        $('backupRefreshBtn').onclick = openBackup;
+
+    } catch(e) {
+        modal.innerHTML = `
+            <h3>Ehtiyat nüsxələr</h3>
+            <div class="warnbox">${esc(e.message)}</div>
+            <button class="sec" onclick="$('modalWrap').classList.add('hidden')">Bağla</button>`;
+    }
+}
+
+async function createBackupUI(){
+    if(!confirm('Yeni ehtiyat nüsxə yaradılsın?')) return;
+
+    const btn = $('backupCreateBtn');
+    btn.disabled = true;
+    btn.textContent = 'Backup yaradılır...';
+
+    try {
+        await api('/api/backup/run',{method:'POST'});
+        toast('Lokal backup yaradıldı');
+    } catch(e) {
+        toast(e.message);
+    }
+
+    await openBackup();
+}
+
+async function retryBackupUI(){
+    if(!confirm('Uğursuz Oracle göndərişləri təkrarlansın?')) return;
+
+    const btn = $('backupRetryBtn');
+    btn.disabled = true;
+
+    try {
+        const r = await api(
+            '/api/backup/oracle/retry',
+            {method:'POST'}
+        );
+
+        toast(`${r.queued} backup növbəyə əlavə edildi. ${r.missing} fayl tapılmadı.`);
+    } catch(e) {
+        toast(e.message);
+    }
+
+    await openBackup();
+}
+
+
+/* ---------------- məxfilik tələbləri (admin, HR) ---------------- */
+$('btnPriv').onclick=openPriv;
+async function refreshPrivBadge(){
+  try{const l=await api('/api/privacy/requests');const n=l.filter(r=>r.status==='manual').length;$('privBadge').textContent=n?`(${n})`:''}catch(e){}
+}
+async function openPriv(){
+  $('modal').innerHTML='<h3 style="margin-top:0">Məxfilik tələbləri</h3><div class="muted"><span class="spin"></span> Tələblər yüklənir...</div>';
+  $('modalWrap').classList.remove('hidden');
+  let list;
+  try{list=await api('/api/privacy/requests')}
+  catch(e){$('modal').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 style="margin:0">Məxfilik tələbləri</h3><button class="sec" onclick="$('modalWrap').classList.add('hidden')">Bağla</button></div><div class="warnbox">Tələbləri yükləmək mümkün olmadı: ${esc(e.message)}</div><button class="sec" onclick="openPriv()">Yenidən yoxla</button>`;return}
+  const KIND={delete:'Bütün məlumatı sil',withdraw_talent:'Talent pool razılığını geri götür',
+    withdraw_ai:'Xarici AI ötürməsini dayandır',access:'Məlumatlara baxış/surət',rectify:'Məlumatlarda düzəliş',object:'İşlənməyə etiraz'};
+  const ST={manual:'HR icra etməlidir',pending:'Namizədin email təsdiqini gözləyir',done:'İcra olunub',dismissed:'Rədd edilib'};
+  $('modal').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Məxfilik tələbləri</h3><button class="sec" onclick="$('modalWrap').classList.add('hidden')">Bağla</button></div>
+  <p class="small muted">Namizədlər <b>/my-data.html</b> səhifəsindən məlumatlarına baxış, düzəliş, silinmə, razılığın geri götürülməsi və etiraz tələbi göndərə bilərlər. Email (SMTP) qurulubsa təsdiq tələb olunan sorğular email ilə təsdiqlənir. Əl ilə icra statusunda olan sorğuda şəxsiyyəti yoxlayın və sonra əməliyyatı təsdiqləyin. Sorğuların cavablandırılma müddətini tətbiq olunan qanunvericiliyə əsasən izləyin.</p>
+  ${list.length?`<div class="tablewrap"><table><thead><tr><th>Tarix</th><th>Tələb</th><th>Email</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(r=>`<tr><td>${fmtDate(r.created_at)}</td><td>${KIND[r.kind]||r.kind}</td><td>${esc(r.email||'—')}${r.email?`<div class="small muted">${r.matches} namizəd qeydi</div>`:''}</td>
+    <td>${ST[r.status]||r.status}${r.status==='done'?`<div class="small muted">${fmtDate(r.done_at)} · ${esc(r.done_by||'')} · ${r.removed} qeyd</div>`:''}</td>
+    <td>${r.status==='manual'||r.status==='pending'?`<button onclick="privAct(${r.id},'execute')">İcra et</button> <button class="sec" onclick="privAct(${r.id},'dismiss')">Rədd et</button>`:''}</td></tr>`).join('')}
+  </tbody></table></div>`:`<div class="empty"><b>Hazırda açıq və ya son 90 günə aid məxfilik tələbi yoxdur.</b><p class="small muted" style="margin:8px 0 0">Yeni sorğu namizəd <b>/my-data.html</b> səhifəsindən göndərildikdə burada görünəcək. Sorğuların itməməsi üçün bu bölməni vaxtaşırı yoxlayın.</p></div>`}
+  <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="sec" onclick="openPriv()">Yenilə</button></div>`;
+  $('modalWrap').classList.remove('hidden');
+}
+async function privAct(id,act){
+  const msg=act==='execute'?(r.kind==='access'||r.kind==='rectify'||r.kind==='object'?'Sorğunu şəxsiyyət yoxlaması ilə ayrıca cavablandırdığınızı təsdiqləyirsiniz?':'Bu email-ə aid məlumat həmişəlik silinəcək və ya razılıq geri götürüləcək. Şəxsiyyəti yoxladınız? Davam edək?'):'Tələb rədd edilsin?';
+  if(!confirm(msg)) return;
+  try{const r=await api(`/api/privacy/requests/${id}/${act}`,{method:'POST'});if(act==='execute')toast(`${r.removed} qeyd icra olundu`)}catch(e){toast(e.message)}
+  await openPriv();refreshPrivBadge();
+  if(S.vid){await loadCandidates();render();loadVacancies(S.vid).catch(()=>{})}
+}
+
+/* ---------------- hesabım: email və parol ---------------- */
+$('btnAccount').onclick=()=>openAccount(false);
+async function openAccount(forced){
+  let me;
+  try{me=await api('/api/me')}catch(e){api.forced=false;return toast(e.message)}
+  $('modal').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Hesabım: ${esc(me.display_name)}</h3><button class="sec" onclick="$(\'modalWrap\').classList.add(\'hidden\')">Bağla</button></div>
+  <div class="warnbox" style="margin-top:12px">Email, istifadəçi adı və parol dəyişikliyi emailə gələn təsdiq linki basılmayınca qüvvəyə minmir.</div>
+  <h4>Email</h4><div class="small muted">Cari: <b>${esc(me.email||'yoxdur')}</b>. Təsdiq linki yeni ünvana gedir.</div>
+  <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><input id="acE" type="email" placeholder="yeni email" style="flex:1"><input id="acEP" type="password" placeholder="cari parol" autocomplete="current-password"><button class="sec" onclick="saveEmail()">Təsdiq linki göndər</button></div>
+  <h4>İstifadəçi adı</h4><div class="small muted">Cari: <b>${esc(me.username)}</b>. Təsdiq linki cari emailə gedir.</div>
+  <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><input id="acU" placeholder="yeni istifadəçi adı" autocomplete="off"><input id="acUP" type="password" placeholder="cari parol" autocomplete="current-password"><button class="sec" onclick="saveUsername()">Təsdiq linki göndər</button></div>
+  <h4>Parolu dəyiş</h4>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="pwC" type="password" placeholder="cari parol" autocomplete="current-password"><input id="pwN" type="password" placeholder="yeni parol (min 8)" autocomplete="new-password"><button class="sec" onclick="changePw()">Təsdiq linki göndər</button></div>
+  <h4>Təqvim (müsahibələr)</h4><div id="calBox" class="small muted">Yüklənir...</div>
+  <h4>Aktiv sessiyalar</h4><div id="sessBox" class="small muted">Yüklənir...</div>`;
+  loadSessions();loadCalendar();
+  $('modalWrap').classList.remove('hidden');
+}
+async function loadCalendar(){
+  try{
+    const j=await api('/api/calendar/status');
+    const rows=j.providers.map(p=>p.connected
+      ?`<div style="margin:4px 0"><b>${esc(p.label)}</b>: qoşulub${p.account?' ('+esc(p.account)+')':''} <button class="sec" onclick="calOff('${esc(p.provider)}')">Ayır</button></div>`
+      :p.configured?`<div style="margin:4px 0"><b>${esc(p.label)}</b>: qoşulmayıb <button class="sec" onclick="calOn('${esc(p.provider)}')">Qoş</button></div>`
+      :`<div style="margin:4px 0" class="muted"><b>${esc(p.label)}</b>: server tərəfində qurulmayıb</div>`).join('');
+    const missing=j.providers.filter(p=>!p.configured);
+    const sharedNote=j.shared&&j.shared.enabled?`<div class="hint" style="margin:0 0 8px"><b>Ümumi şirkət təqvimi aktivdir.</b> Bütün müsahibələr <b>${esc(j.shared.user)}</b> hesabının qoşduğu təqvimə yazılır və müsahibəçilər hadisəyə dəvət olunur; boş vaxt həmin ümumi təqvimə görə yoxlanır. Şəxsi təqvim qoşmaq məcburi deyil.${j.shared.connected?'':' <b style="color:var(--bad)">Diqqət: ümumi təqvim hələ qoşulmayıb — '+esc(j.shared.user)+' hesabı ilə daxil olub təqvimi qoşun.</b>'}</div>`:'';
+    $('calBox').innerHTML=sharedNote+`<p style="margin:0 0 6px">Namizəd müsahibə vaxtı seçəndə hadisə sizin qoşduğunuz təqvimdə yaranır, vaxt ləğv olunanda silinir. Yalnız hadisə yaratmaq/silmək icazəsi istənir, təqvimdəki digər hadisələrə baxılmır.${j.invite_candidate?' Namizədə təqvim dəvəti də gedir.':' Namizədə təqvimdən dəvət getmir.'}</p>${rows}${missing.length?`<div class="hint"><b>Administrator üçün quraşdırma</b><p style="margin:5px 0">Bu provayderlər hələ aktivləşdirilməyib. Serverin <code>.env</code> faylında <code>PUBLIC_BASE_URL</code> və OAuth Client ID/Secret dəyərləri olmalıdır. Google üçün <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code>; Outlook üçün <code>MS_CLIENT_ID</code>, <code>MS_CLIENT_SECRET</code> yazın.</p><p style="margin:5px 0">OAuth tətbiqində geri dönüş ünvanları domeninizlə eyni olmalıdır:</p>${missing.map(p=>`<code style="display:block;overflow-wrap:anywhere;margin:4px 0">${esc(location.origin)}/api/calendar/callback/${p.provider}</code>`).join('')}<span class="small muted">Açarları brauzerdə daxil etməyin. <code>.env</code>-də saxlayıb serveri yenidən başladın. Tam təlimat: <code>.env.example</code>.</span></div>`:''}`;
+
+  }catch(e){$('calBox').textContent=e.message}
+}
+async function calOn(p){try{const r=await api('/api/calendar/connect/'+p);location.href=r.url}catch(e){toast(e.message)}}
+async function calOff(p){if(!confirm('Təqvim bağlantısı silinsin?'))return;try{await api('/api/calendar/'+p,{method:'DELETE'});toast('Təqvim ayrıldı');loadCalendar()}catch(e){toast(e.message)}}
+function fmtT(t){return t?esc(toLocalTs(t)):''}
+async function loadSessions(){
+  try{
+    const list=await api('/api/me/sessions');
+    $('sessBox').innerHTML=`<div class="tablewrap"><table><thead><tr><th>Cihaz</th><th>IP</th><th>Giriş</th><th>Son fəaliyyət</th><th></th></tr></thead><tbody>
+    ${list.map(x=>`<tr><td>${esc(x.device)}${x.current?' <b>(bu cihaz)</b>':''}</td><td>${esc(x.ip||'')}</td><td>${fmtT(x.created_at)}</td><td>${fmtT(x.last_seen)}</td>
+      <td><button class="sec" onclick="revokeSession('${esc(x.id)}',${x.current})">Bağla</button></td></tr>`).join('')}</tbody></table></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="sec" onclick="revokeAll(false)">Digər cihazlardan çıx</button><button class="sec" onclick="revokeAll(true)">Bütün cihazlardan çıx (bu da daxil)</button></div>`;
+  }catch(e){$('sessBox').textContent=e.message}
+}
+async function revokeSession(id,cur){
+  if(cur&&!confirm('Bu cihazdan çıxılacaq. Davam edək?')) return;
+  try{await api(`/api/me/sessions/${encodeURIComponent(id)}/revoke`,{method:'POST'});if(cur){$('modalWrap').classList.add('hidden');showLogin()}else loadSessions()}catch(e){toast(e.message)}
+}
+async function revokeAll(all){
+  if(!confirm(all?'Bütün cihazlardan, o cümlədən bu cihazdan çıxılacaq. Davam edək?':'Bu cihazdan başqa bütün sessiyalar bağlanacaq. Davam edək?')) return;
+  try{const r=await api('/api/me/sessions/revoke-all',{method:'POST',json:{include_current:all}});if(all){$('modalWrap').classList.add('hidden');showLogin()}else{toast(r.revoked+' sessiya bağlandı');loadSessions()}}catch(e){toast(e.message)}
+}
+async function saveEmail(){try{await api('/api/me/profile',{method:'POST',json:{email:$('acE').value,password:$('acEP').value}});$('acEP').value='';toast('Təsdiq linki yeni emailə göndərildi')}catch(e){toast(e.message)}}
+async function saveUsername(){try{await api('/api/me/username',{method:'POST',json:{username:$('acU').value,password:$('acUP').value}});$('acUP').value='';toast('Təsdiq linki emailinizə göndərildi')}catch(e){toast(e.message)}}
+async function changePw(){
+  try{await api('/api/me/password',{method:'POST',json:{current:$('pwC').value,new:$('pwN').value}});$('pwC').value=$('pwN').value='';toast('Təsdiq linki emailinizə göndərildi: basanda parol dəyişəcək')}catch(e){toast(e.message)}
+}
+/* ---------------- sitatlar, HR rəyi, ədalətlilik, meyar təklifləri ---------------- */
+const qt=x=>x&&x.quote?`<blockquote class="qt">“${esc(x.quote)}”<div class="small muted" style="font-style:normal">CV-dən sitat (mətndə sözbəsöz yoxlanılıb)</div></blockquote>`:'';
+function quotesHint(c){
+  const a=c.analysis; if(!a) return '';
+  const has=[...(a.must_have||[]),...(a.scores||[])].some(x=>x.quote);
+  return `<div class="small muted" style="margin-top:8px">${has?'Sitatlar bal verən AI-nın yox, ayrıca addımın tapdığı CV parçalarıdır: kodla CV mətnində sözbəsöz yoxlanılıb. Sitat balı dəyişmir.':'Bu analiz üçün CV sitatı yoxdur.'} <a href="#" class="wr" onclick="refreshQuotes(${c.id});return false">${has?'Sitatları yenilə':'CV sitatlarını tap'}</a></div>`;
+}
+async function refreshQuotes(id){toast('Sitatlar axtarılır...');try{await api(`/api/candidates/${id}/quotes`,{method:'POST'});await openDrawer(id,true);toast('Sitatlar yeniləndi')}catch(e){toast(e.message)}}
+function feedbackBlock(c){
+  const a=c.analysis; if(!a||c.fb===null||c.fb===undefined) return '';
+  const fb=c.fb||{}, sel=(id,opts,cur)=>`<select data-fb="${esc(id)}" style="width:auto">${opts.map(([v,l])=>`<option value="${v}" ${cur===v?'selected':''}>${l}</option>`).join('')}</select>`;
+  const SC=[['','Rəy yoxdur'],['ok','Düzgün'],['too_high','Bal çox yüksək'],['too_low','Bal çox aşağı']], MU=[['','Rəy yoxdur'],['ok','Düzgün'],['wrong','Səhv qiymətləndirilib']];
+  return `<details style="margin-top:14px" class="wr"><summary><b>HR rəyi: sistemin qiymətləndirməsi düzgündürmü?</b> <span class="small muted">(açmaq üçün klikləyin)</span></summary>
+  <p class="small muted">Rəyləriniz toplanır və \"Meyar təklifləri\"ndə meyarları yaxşılaşdırmaq üçün istifadə olunur. Namizədin qərarına təsir etmir.</p>
+  <div id="fbForm" style="display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center">
+    ${a.must_have.map(m=>`<span>${esc(m.name)} <span class="small muted">(mütləq tələb)</span></span>${sel(m.name,MU,(fb[m.name]||{}).verdict||'')}`).join('')}
+    ${a.scores.map(x=>`<span>${esc(x.name)} <span class="small muted">(${x.score}/${x.max})</span></span>${sel(x.name,SC,(fb[x.name]||{}).verdict||'')}`).join('')}
+    <span><b>Ümumi qərar</b></span>${sel('*overall*',[['','Rəy yoxdur'],['ok','Düzgün'],['too_strict','Sistem çox sərt idi'],['too_lenient','Sistem çox yumşaq idi']],(fb['*overall*']||{}).verdict||'')}</div>
+  <input id="fbMissing" placeholder="Sistemin nəzərə almadığı meyar varsa yazın (məs. Docker təcrübəsi)" value="${esc((fb['*missing*']||{}).comment||'')}" style="width:100%;margin-top:8px">
+  <button style="margin-top:8px" onclick="saveFb(${c.id})">Rəyi saxla</button></details>`;
+}
+async function saveFb(id){
+  const items=[];document.querySelectorAll('#fbForm [data-fb]').forEach(e=>{if(e.dataset.fb!=='*overall*')items.push({criterion:e.dataset.fb,verdict:e.value})});
+  const ov=document.querySelector('#fbForm [data-fb="*overall*"]');
+  try{await api(`/api/candidates/${id}/feedback`,{method:'PUT',json:{items,overall:ov?ov.value:'',missing:$('fbMissing').value}});toast('Rəy saxlandı');await openDrawer(id,true)}catch(e){toast(e.message)}
+}
+
+$('btnFair').onclick=()=>openFair(S.vid);
+async function openFair(vid){
+  $('modal').innerHTML='<div class="muted">Hesablanır...</div>';$('modalWrap').classList.remove('hidden');
+  try{
+    const r=await api('/api/fairness'+(vid?`?vacancy_id=${vid}`:''));
+    const pct=v=>v==null?'-':Math.round(v*100)+'%', mx=Math.max(1,...(r.histogram||[0]));
+    const tbl=d=>`<h4>${esc(d.title)}</h4><div class="tablewrap"><table><thead><tr><th>Qrup</th><th>Namizəd</th><th>Orta bal</th><th>Sistem shortlist</th><th>HR irəli çəkib</th></tr></thead><tbody>
+      ${d.rows.map(x=>x.enough?`<tr><td>${esc(x.group)}</td><td>${x.n}</td><td>${x.mean}</td><td>${pct(x.system_rate)}</td><td>${x.hr_rate==null?'-':pct(x.hr_rate)+' ('+x.hr_decided+')'}</td></tr>`:`<tr class="muted"><td>${esc(x.group)}</td><td>${x.n}</td><td colspan="3">çox azdır, nəticə göstərilmir</td></tr>`).join('')}</tbody></table></div>`;
+    $('modal').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Ədalətlilik hesabatı</h3><button class="sec" onclick="$('modalWrap').classList.add('hidden')">Bağla</button></div>
+    <div style="margin:8px 0"><select id="fairScope" onchange="openFair(this.value?S.vid:0)" style="width:auto"><option value="1" ${vid?'selected':''}>Cari vakansiya</option><option value="" ${vid?'':'selected'}>Bütün vakansiyalar</option></select></div>
+    ${r.n?`<p><b>${r.n}</b> qiymətləndirilmiş namizəd · orta bal <b>${r.overall.mean}</b> · median ${r.overall.median} · sistem shortlist nisbəti ${pct(r.overall.shortlist_rate)}</p>
+    ${r.enough?'':'<div class="warnbox">Nümunə 30-dan azdır: hesabat ilkin sayılmalıdır.</div>'}
+    <h4>Bal paylanması</h4><div class="bars">${r.histogram.map((n,i)=>`<div style="height:${Math.round(n/mx*100)}%" title="${i*10}-${i*10+10}: ${n}"><span>${n||''}</span></div>`).join('')}</div>
+    <div class="small muted" style="display:flex;justify-content:space-between"><span>0</span><span>50</span><span>100</span></div>
+    <h4>Xəbərdarlıqlar</h4>${r.flags.length?r.flags.map(f=>`<div class="warnbox" style="margin:6px 0"><b>${esc(f.dimension)}</b>: ${esc(f.text)}</div>`).join(''):'<div class="muted">Kifayət qədər böyük qruplarda nəzərə çarpan fərq tapılmadı.</div>'}
+    ${r.dimensions.map(tbl).join('')}
+    ${r.completeness&&r.completeness.sparse_n+r.completeness.full_n?`<h4>CV dolğunluğu</h4><div class="small">Az bölməli CV (${r.completeness.sparse_n}): orta bal ${r.completeness.sparse_mean??'-'} · dolğun CV (${r.completeness.full_n}): orta bal ${r.completeness.full_mean??'-'}</div>`:''}
+    <h4>Kor qiymətləndirmə bütövlüyü</h4><div class="small">${r.blind_integrity.leaks?`<span style="color:var(--bad)">${r.blind_integrity.leaks} namizədin qiymətləndirmə datasında ad və ya email qalıb</span>: yoxlayın.`:`${r.blind_integrity.checked} namizədin qiymətləndirmə datasında ad və əlaqə məlumatı tapılmadı.`}</div>`:'<div class="muted">Hələ qiymətləndirilmiş namizəd yoxdur.</div>'}
+    <h4>Qiymətləndirmənin sabitliyi</h4><div class="small muted">Eyni CV-ni AI ilə təkrar qiymətləndirib ballar təsadüfi dəyişirmi yoxlayır (5 namizəd, AI çağırışı sərf edir).</div>
+    <button class="sec" id="btnStab" style="margin-top:6px" onclick="runStab(${vid||0})" ${vid?'':'disabled title="Vakansiya seçin"'}>Sabitlik testini işlət</button><div id="stabOut" style="margin-top:8px"></div>
+    <h4>Məhdudiyyətlər</h4><ul class="small muted" style="padding-left:18px">${r.limits.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`;
+  }catch(e){$('modal').innerHTML=`<div class="warnbox">${esc(e.message)}</div>`}
+}
+async function runStab(vid){
+  $('btnStab').disabled=true;$('stabOut').textContent='Test işləyir (bir neçə AI çağırışı)...';
+  try{const r=await api(`/api/vacancies/${vid}/stability?n=5`,{method:'POST'});
+    $('stabOut').innerHTML=`<b>Orta fərq: ${r.mean_abs_diff} bal</b>, ən böyük fərq ${r.max_diff}, qərarı dəyişən: ${r.decision_flips}/${r.n}<div class="small muted">${esc(r.note)}</div>
+    <div class="small">${r.items.map(x=>`#${x.n}: ${x.first} → ${x.second}${x.flip?' (qərar dəyişdi)':''}`).join(' · ')}</div>`}
+  catch(e){$('stabOut').innerHTML=`<span style="color:var(--bad)">${esc(e.message)}</span>`}
+  $('btnStab').disabled=false;
+}
+
+$('btnImp').onclick=()=>openImp();
+async function openImp(){
+  if(!S.vid){toast('Əvvəl vakansiya seçin');return}
+  $('modal').innerHTML='<div class="muted">Hesablanır...</div>';$('modalWrap').classList.remove('hidden');
+  try{
+    const r=await api(`/api/vacancies/${S.vid}/improvements`);
+    const OV={ok:'Düzgün',too_strict:'Çox sərt',too_lenient:'Çox yumşaq'}, PV={ok:'Düzgün',too_high:'Çox yüksək',too_low:'Çox aşağı',wrong:'Səhv'};
+    $('modal').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Meyar təklifləri: ${esc(r.vacancy)}</h3><button class="sec" onclick="$('modalWrap').classList.add('hidden')">Bağla</button></div>
+    <p class="small muted">Təkliflər HR-ın namizəd kartında verdiyi rəylərdən, HR-ın sistemlə fərqli qərarlarından və müsahibə scorecard-larından hesablanır. Heç nə avtomatik dəyişmir. Kiçik nümunələrdə təklif verilmir.</p>
+    <div class="hint"><b>HR rəyi necə verilir?</b> <b>Namizədlər</b> səhifəsində namizədin adına klikləyin → <b>Baxış</b> tabının ən aşağısında <b>"HR rəyi: sistemin qiymətləndirməsi düzgündürmü?"</b> yazısına klikləyin → hər meyar üçün <i>Düzgün</i>, <i>Bal çox yüksək</i> və ya <i>Bal çox aşağı</i> seçin, ümumi qərarı qiymətləndirin → <b>"Rəyi saxla"</b>. Müsahibədən sonra <b>Scorecard</b> tabında meyarlara bal və qeyd yazın. Bir neçə namizəd üçün rəy toplandıqdan sonra təkliflər burada görünür.</div>
+    <h4>Təkliflər (${r.suggestions.length})</h4>
+    ${r.suggestions.map(s=>`<div class="note"><div>${esc(s.text)}</div><div class="small muted">Əsas: ${esc(s.evidence)}</div>
+      ${s.patch?`<button style="margin-top:6px" onclick="applySug(${s.patch.value})">Keçid balını ${s.patch.value} et</button>`:`<div class="small muted" style="margin-top:4px">Vakansiyanı \"Redaktə et\" bölməsində özünüz dəyişin (köhnə versiya saxlanılır).</div>`}</div>`).join('')||`<div class="muted">${r.enough?'Hələ kifayət qədər rəy yoxdur və ya meyarlarda problem görünmür.':'Hələ data azdır. Namizəd kartlarında "HR rəyi" doldurun və müsahibə scorecard-ları verin.'}</div>`}
+    <h4>HR sistemlə necə üst-üstə düşür</h4><div class="small">Sistemin rədd tövsiyə etdiyi ${r.implicit.system_rejected} namizədin <b>${r.implicit.hr_advanced_anyway}</b>-ni HR müsahibəyə çəkib. Shortlist etdiyi ${r.implicit.system_shortlisted} namizədin <b>${r.implicit.hr_rejected_anyway}</b>-ni HR rədd edib.</div>
+    ${r.implicit.recent_reasons.length?`<div class="small muted" style="margin-top:4px">Son səbəblər: ${r.implicit.recent_reasons.map(esc).join(' · ')}</div>`:''}
+    <h4>CV balı ilə müsahibə balı</h4>${r.calibration.length?`<div class="tablewrap"><table><thead><tr><th>Meyar</th><th>Namizəd</th><th>Orta fərq (müsahibə − CV, 1-5)</th><th>Korrelyasiya</th></tr></thead><tbody>${r.calibration.map(x=>`<tr><td>${esc(x.criterion)}</td><td>${x.n}</td><td>${x.gap}</td><td>${x.r??'-'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="small muted">Müqayisə üçün kifayət qədər scorecard yoxdur (meyar üzrə ən azı 5 namizəd).</div>'}
+    <h4>HR rəyləri (${r.feedback_candidates} namizəd)</h4>${Object.keys(r.per_criterion).length?`<div class="small">${Object.entries(r.per_criterion).map(([k,v])=>`<b>${esc(k)}</b>: ${Object.entries(v).map(([a,b])=>`${PV[a]||a} ${b}`).join(', ')}`).join('<br>')}</div>`:'<div class="small muted">Hələ rəy yoxdur.</div>'}
+    ${Object.keys(r.overall).length?`<div class="small" style="margin-top:4px">Ümumi: ${Object.entries(r.overall).map(([a,b])=>`${OV[a]||a} ${b}`).join(', ')}</div>`:''}`;
+  }catch(e){$('modal').innerHTML=`<div class="warnbox">${esc(e.message)}</div>`}
+}
+async function applySug(value){
+  if(!confirm(`Keçid balı ${value} olsun? Köhnə versiya saxlanılır. Mövcud namizədlər üçün sonra "Yenidən qiymətləndir" basmalısınız.`)) return;
+  try{const r=await api(`/api/vacancies/${S.vid}/improvements/apply`,{method:'POST',json:{op:'pass_score',value}});toast(r.note);await loadVacancies(S.vid);openImp()}catch(e){toast(e.message)}
+}
+
+/* ---------------- işə qəbul axını: vaxt, scorecard, təsdiq, köçürmə, şablon, ZIP ---------------- */
+const SCH_ST={open:'Namizədin cavabı gözlənilir',booked:'Təsdiqlənib',declined:'Namizəd başqa vaxt istəyib — HR son vaxtı təklif etməlidir',cancelled:'Ləğv edilib',expired:'Linkin vaxtı bitib'};
+function copyText(t){navigator.clipboard.writeText(t).then(()=>toast('Kopyalandı'),()=>prompt('Kopyalayın:',t))}
+function schedBlock(c){
+  const x=c.x; if(!x) return '';
+  const active=x.schedules.find(s=>s.status==='open'||s.status==='booked');
+  const list=x.schedules.map(s=>`<div class="note"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${SCH_ST[s.status]||s.status}${s.final?' <span class="badge warn" title="Namizəd vaxtı bir dəfə dəyişib: bu təklifdə yalnız Uyğundur / Uyğun deyil seçə bilər">son təklif</span>':''}</b>${(s.status==='open'||s.status==='booked')?`<button class="sec wr del" onclick="cancelSched(${s.id},${c.id})">Ləğv et</button>`:''}</div>
+    <div class="small muted">${s.chosen?`Vaxt: <b>${esc(s.chosen)}</b> (${esc(x.tz)})`:`Təklif olunan vaxt (${esc(x.tz)}): ${s.slots.map(esc).join(' · ')}`}${s.location?' · '+esc(s.location):''}</div>
+    ${(s.interviewers||[]).length?`<div class="small"><b>Müsahibəçi:</b> ${s.interviewers.map(esc).join(', ')}</div>`:''}
+    ${s.reason_az&&s.status!=='open'&&s.status!=='booked'?`<div class="small"><b>Səbəb:</b> ${esc(s.reason_az)}</div>`:''}
+    ${s.requested?`<div class="small"><b>Namizədin istədiyi vaxt:</b> ${esc(s.requested)} (${esc(x.tz)})${s.status==='declined'?` <button class="sec wr" onclick="acceptRequest9(${s.id})">Bu vaxtı son təklif kimi göndər</button>`:''}</div>`:''}
+    ${s.candidate_note?`<div class="small"><b>Namizədin boş vaxt qeydi:</b> ${esc(s.candidate_note)}</div>`:''}</div>`).join('');
+  const declined=x.schedules[0]&&x.schedules[0].status==='declined';
+  return `<div class="hint">Namizədə <b>bir</b> vaxt təklif edin: <b>ya</b> "Avtomatik boş vaxt seç" (HR iş saatları və qoşulmuş təqvimə görə), <b>ya da</b> aşağıda vaxtı özünüz seçin. Dəvət <b>bir dəfə</b> göndərilir. Namizəd linkdən "Uyğundur" deyir və ya <b>bir dəfə</b> "uyğun deyil" deyib boş olduğu vaxtları yazır. Sistem qeydi oxuyur və təqviminizdə həmin vaxtlarda ilk boş yeri tapıb müsahibəni təsdiqləyir: namizədə və sizə məktub gedir. Uyğun boş vaxt yoxdursa, namizəd "Rədd edilib" olur və ona "vaxt uyğun gəlmədi" məktubu gedir. Qeyd anlaşılmasa, <b>son vaxtı</b> siz təklif edirsiniz: son təklifdə namizəd yalnız "Uyğundur / Uyğun deyil" seçə bilər. Təsdiqlənmiş vaxtı namizəd dəyişə bilməz.</div>
+  ${declined?'<div class="warnbox"><b>Namizəd başqa vaxt istəyib.</b> Onun qeydinə baxın və aşağıda son vaxtı təklif edin.</div>':''}
+  <h4>Müsahibə vaxtı</h4>${list||'<div class="muted small">Hələ vaxt təklif olunmayıb.</div>'}
+  ${active&&active.status==='booked'?'':active?`<div class="wr" style="margin-top:8px">
+    <div class="okbox" style="padding:10px;border-radius:8px;background:#ecfdf5;border:1px solid #a7f3d0"><b>Dəvət artıq göndərilib</b> — namizədin cavabı gözlənilir. Eyni dəvət yenidən göndərilmir. Başqa vaxt lazımdırsa, əvvəlcə yuxarıda müsahibəni ləğv edin.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input type="datetime-local" id="sl0" aria-label="Göndərilmiş müsahibə vaxtı" style="width:auto" value="${esc((active.slots[0]||'').replace(' ','T'))}" disabled></div>
+    <button style="margin-top:8px" disabled>Dəvət artıq göndərilib</button></div>`:`<div class="wr" style="margin-top:8px">
+    ${panelPicker()}
+    <button class="sec" onclick="autoSched(${c.id})" ${c.email?'':'disabled title="Namizədin emaili yoxdur"'}>Avtomatik boş vaxt seç və dəvət göndər</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input type="datetime-local" id="sl0" aria-label="Müsahibə vaxtı" style="width:auto"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><input id="slLoc" placeholder="Ünvan və ya görüş linki (Zoom, Meet)" style="flex:1;min-width:200px"><select id="slDur" style="width:auto" aria-label="Müddət"><option>30</option><option selected>45</option><option>60</option><option>90</option></select>
+    <select id="slLang" style="width:auto"><option value="">Dil: avtomatik</option><option value="az">Azərbaycanca</option><option value="en">English</option></select></div>
+    <input id="slNote" placeholder="Namizədə qeyd (istəyə bağlı)" style="width:100%;margin-top:6px">
+    <button style="margin-top:8px" onclick="mkSched(${c.id})" ${c.email?'':'disabled title="Namizədin emaili yoxdur"'}>Bir vaxt təklif et və link yarat</button></div>`}`;
+}
+/* Panel müsahibə: müsahibəçiləri HR özü seçir. Heç kim seçilməsə: əl ilə vaxtda — siz, avtomatikdə — HR bölgüsü (növbə ilə). */
+S.panelSel=new Set();
+async function loadInterviewers(){if(S.interviewers)return;try{S.interviewers=await api('/api/interviewers')}catch(e){S.interviewers={users:[],max:6}}}
+function panelPicker(){
+  const L=S.interviewers;if(!L||!L.users.length)return '';
+  return `<div class="hint" style="margin:0 0 8px"><b>Müsahibəçilər</b> (panel müsahibə üçün bir neçəsini seçin; ən çox ${L.max}). Sistem <b>hamısının</b> boş olduğu vaxtı yoxlayır, hadisəyə hamısı dəvət olunur${L.shared_calendar?', hadisə ümumi şirkət təqviminə yazılır':''}. Heç kim seçilməsə: əl ilə vaxtda — siz, avtomatik vaxtda — HR bölgüsü.
+    <div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px">${L.users.map(u=>`<label class="small" style="display:flex;gap:4px;align-items:center"><input type="checkbox" class="panelCb" value="${u.id}" ${S.panelSel.has(u.id)?'checked':''} onchange="panelToggle(${u.id},this.checked)">${esc(u.name)}${u.id===L.me?' (siz)':''}</label>`).join('')}</div></div>`;
+}
+function panelToggle(id,on){on?S.panelSel.add(id):S.panelSel.delete(id)}
+function panelIds(){return [...S.panelSel]}
+function autoSched(id){return once('sched'+id,()=>autoSched0(id))}
+async function autoSched0(id){
+  try{const r=await api(`/api/candidates/${id}/auto-schedule`,{method:'POST',json:{interviewers:panelIds()}});S.panelSel.clear();
+    toast(`Vaxt seçildi: ${r.when} · dəvət ${r.mail_status==='sent'?'göndərildi':'göndərilmədi (Email tabına baxın)'}`);
+    S.dtab='sched';await openDrawer(id,true)}catch(e){toast(e.message)}
+}
+const INFLIGHT=new Set();   /* eyni düyməyə ikiqat basma ikinci sorğu göndərməsin */
+async function once(key,fn){if(INFLIGHT.has(key)){toast('Gözləyin, əvvəlki əməliyyat davam edir');return}INFLIGHT.add(key);try{return await fn()}finally{INFLIGHT.delete(key)}}
+function mkSched(id){return once('sched'+id,()=>mkSched0(id))}
+async function mkSched0(id){
+  const slots=[$('sl0').value].filter(Boolean);
+  if(!slots.length){toast('Müsahibə vaxtını seçin');return}
+  const body={slots,location:$('slLoc').value,duration_min:+$('slDur').value,note:$('slNote').value,lang:$('slLang').value,interviewers:panelIds()};
+  let r;
+  try{r=await api(`/api/candidates/${id}/schedule`,{method:'POST',json:body})}
+  catch(e){
+    if(e.code==='already_sent'){alert(`Dəvət artıq göndərilib${(e.detail||{}).when?' ('+e.detail.when+')':''}. Eyni məktub təkrar göndərilmir.`);return}
+    if(e.code!=='active_invite'){toast(e.message);return}
+    const d=e.detail||{};
+    if(!confirm(`Bu namizədə artıq ${d.status==='booked'?'təsdiqlənmiş müsahibə':'cavab gözləyən dəvət'} var${d.when?' ('+d.when+')':''}.\n\nYeni vaxt təklif etsəniz, köhnə link ləğv olunacaq və namizədə YENİ məktub gedəcək. Davam edək?`))return;
+    try{r=await api(`/api/candidates/${id}/schedule`,{method:'POST',json:{...body,replace:true}})}catch(e2){toast(e2.code==='already_sent'?'Dəvət artıq göndərilib':e2.message);return}
+  }
+  try{
+    toast(r.mail_status==='sent'?'Dəvət göndərildi':r.mail_status==='failed'?'Dəvət göndərilmədi. Email tabında təkrar göndərin':r.draft_id?'Dəvət qaralaması yaradıldı':'Bir vaxt üçün link yaradıldı');
+    S.dtab=S.dmode==='int'?'sched':(r.draft_id?'mail':'sched');await openDrawer(id,true)}catch(e){toast(e.message)}
+}
+async function cancelSched(sid,cid){
+  const reason=prompt('Müsahibə ləğv edilsin? Namizədə ləğv barədə nəzakətli məktub gedəcək.\nİstəsəniz, səbəbi yazın (namizəd görəcək). Boş da qoya bilərsiniz:','');
+  if(reason===null)return;
+  try{await api(`/api/schedules/${sid}/cancel`,{method:'POST',json:{notify:true,reason}});toast('Müsahibə ləğv edildi, namizədə məlumat verildi');await openDrawer(cid,true)}catch(e){toast(e.message)}
+}
+
+function scoreBlock(c){
+  const x=c.x; if(!x) return '';
+  const mine=x.mine||{scores:{},recommendation:'',comment:'',notes:{}};const notes=mine.notes||{};
+  const others=x.cards.filter(k=>!x.mine||k.id!==x.mine.id);
+  const sm=x.summary;
+  return `<h4>Müsahibə qiymətləndirməsi (scorecard)</h4>
+  <p class="small muted" style="margin:0 0 6px">Hər meyar üzrə 1 (zəif) – 5 (əla) bal verin. Başqalarının qiymətləri siz təqdim edənədək görünmür (HR/admin həmişə görür). Bu, tövsiyədir; qərarı insan verir.</p>
+  <div id="scoreForm">${x.criteria.map(n=>`<div class="note" style="margin:6px 0"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><label><b>${esc(n)}</b></label><select data-crit="${esc(n)}" style="width:auto" aria-label="${esc(n)} balı"><option value="">-</option>${[1,2,3,4,5].map(v=>`<option value="${v}" ${mine.scores[n]==v?'selected':''}>${v}</option>`).join('')}</select></div>
+    <textarea data-note="${esc(n)}" rows="2" placeholder="Niyə bu balı verdiniz? (istəyə bağlı)" style="margin-top:6px" aria-label="${esc(n)} üzrə qeyd">${esc(notes[n]||'')}</textarea></div>`).join('')}
+  <select id="scRec" style="margin-top:8px;width:auto"><option value="">Tövsiyə seçin</option>${Object.entries(x.recs).map(([k,v])=>`<option value="${k}" ${mine.recommendation===k?'selected':''}>${v}</option>`).join('')}</select>
+  <label for="scCom" style="display:block;margin-top:8px"><b>Ümumi şərh</b></label><textarea id="scCom" rows="3" placeholder="Namizədin güclü və zəif tərəfləri, ümumi təəssürat" style="margin-top:4px">${esc(mine.comment)}</textarea>
+  <button style="margin-top:6px" onclick="saveScore(${c.id})">${x.mine?'Qiymətimi yenilə':'Qiymətimi təqdim et'}</button></div>
+  ${x.hidden_others?'<div class="small muted" style="margin-top:8px">Digər müsahibəçilərin qiymətləri var. Öz qiymətinizi təqdim edəndə görəcəksiniz.</div>':''}
+  ${sm?`<div class="small" style="margin-top:10px"><b>Ümumi: ${sm.overall??'-'}/5</b> (${sm.count} qiymət) · ${Object.entries(sm.recs).map(([k,v])=>`${esc(x.recs[k]||k)}: ${v}`).join(', ')}<br>${Object.entries(sm.per).map(([k,v])=>`${esc(k)}: ${v}`).join(' · ')}</div>`:''}
+  ${others.map(k=>`<div class="note"><b>${esc(k.username||'')}</b> · orta ${k.avg??'-'} · ${esc(x.recs[k.recommendation]||'')}${Object.entries(k.notes||{}).map(([n,t])=>`<div class="small"><b>${esc(n)}:</b> ${esc(t)}</div>`).join('')}<div class="small muted">${esc(k.comment)}</div></div>`).join('')}`;
+}
+async function saveScore(id){
+  const scores={},notes={};document.querySelectorAll('#scoreForm [data-crit]').forEach(e=>{if(e.value)scores[e.dataset.crit]=+e.value});
+  document.querySelectorAll('#scoreForm [data-note]').forEach(e=>{if(e.value.trim())notes[e.dataset.note]=e.value.trim()});
+  try{await api(`/api/candidates/${id}/scorecard`,{method:'PUT',json:{scores,notes,recommendation:$('scRec').value,comment:$('scCom').value}});toast('Qiymət saxlandı');await openDrawer(id,true)}catch(e){toast(e.message)}
+}
+
+const APPR_ST={pending:['Gözləyir','warn'],approved:['Təsdiqlənib','ok'],rejected:['Rədd edilib','bad'],cancelled:['Ləğv edilib','warn']};
+function apprBlock(c){
+  const x=c.x; if(!x) return '';
+  const list=x.approvals.map(a=>{const st=APPR_ST[a.status]||[a.status,'warn'];return `<div class="note"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(a.kind_az)} · ${esc(a.assignee_name)}</b><span class="badge ${st[1]}">${st[0]}</span></div>
+    <div class="small muted">İstədi: ${esc(a.requested_by)} · ${fmtDate(a.created_at)}${a.note?' · '+esc(a.note):''}${a.decided_by?`<br>Cavab: ${esc(a.decided_by)}${a.comment?' · '+esc(a.comment):''}`:''}</div></div>`}).join('');
+  return `<p class="muted small" style="margin-top:0">Hiring manager-dən (və ya digər istifadəçidən) bu namizəd barədə təsdiq istəyin. O, email alır, sistemə daxil olub qərar verir. Qərar mərhələni özü dəyişmir.</p>
+  ${list||'<div class="muted">Hələ təsdiq sorğusu yoxdur.</div>'}
+  <div class="wr" style="margin-top:10px"><h4>Yeni sorğu</h4><div style="display:flex;gap:8px;flex-wrap:wrap">
+    <select id="apU" style="width:auto">${(S.approvers||[]).map(u=>`<option value="${u.id}">${esc(u.name)} (${esc(ROLE_AZ[u.role]||u.role)})</option>`).join('')}</select>
+    <select id="apK" style="width:auto">${Object.entries(x.approvers_kinds).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+    <input id="apN" placeholder="Qeyd (məs. təklif olunan maaş)" style="width:100%;margin-top:6px"><button style="margin-top:6px" onclick="reqAppr(${c.id})">Təsdiq istə</button></div>
+  ${x.track_link?`<div class="wr" style="margin-top:14px"><h4>Namizədin status linki</h4><div class="small muted">Namizəd bu linkdən yalnız mərhələsini görür (bal və daxili qeydlər görünmür). Mərhələ dəyişəndə status məktubunun qaralaması Email tabında yaranır.</div>
+    <code style="word-break:break-all">${esc(x.track_link)}</code><div style="margin-top:6px"><button class="sec" onclick="copyText('${esc(x.track_link)}')">Kopyala</button></div></div>`:''}`;
+}
+async function reqAppr(id){
+  try{await api(`/api/candidates/${id}/approvals`,{method:'POST',json:{assignee_id:+$('apU').value,kind:$('apK').value,note:$('apN').value}});toast('Sorğu göndərildi');await openDrawer(id,true)}catch(e){toast(e.message)}
+}
+async function refreshAppr(){try{const r=await api('/api/approvals/count');$('apprBadge').textContent=r.pending?` (${r.pending})`:''}catch(e){}}
+$('btnAppr').onclick=openMine;
+async function openMine(){
+  const list=await api('/api/approvals/mine?status=');
+  const pend=list.filter(a=>a.status==='pending'),done=list.filter(a=>a.status!=='pending').slice(0,10);
+  $('modal').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Təsdiqlərim</h3><button class="sec" onclick="$('modalWrap').classList.add('hidden')">Bağla</button></div>
+  <h4>Gözləyənlər (${pend.length})</h4>${pend.map(a=>`<div class="note"><b>${esc(a.kind_az)}</b>: ${esc(a.cname||'Namizəd #'+a.candidate_id)} · ${esc(a.vtitle)}${a.total!=null?` · bal ${esc(a.total)}`:''}
+    <div class="small muted">${esc(a.requested_by)} · ${fmtDate(a.created_at)}${a.note?' · '+esc(a.note):''}</div>
+    <input id="dc${a.id}" placeholder="Şərh (istəyə bağlı)" style="width:100%;margin-top:6px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button onclick="decideAppr(${a.id},'approved')">Təsdiqlə</button><button class="sec del" onclick="decideAppr(${a.id},'rejected')">Rədd et</button>
+    <button class="sec" onclick="$('modalWrap').classList.add('hidden');openDrawer(${a.candidate_id})">Namizədə bax</button></div></div>`).join('')||'<div class="muted">Gözləyən sorğu yoxdur.</div>'}
+  ${done.length?`<h4>Son qərarlarım</h4>${done.map(a=>`<div class="small">${esc(a.kind_az)} · ${esc(a.cname||'#'+a.candidate_id)}: ${(APPR_ST[a.status]||[a.status])[0]}</div>`).join('')}`:''}`;
+  $('modalWrap').classList.remove('hidden');
+}
+async function decideAppr(id,decision){
+  try{await api(`/api/approvals/${id}/decide`,{method:'POST',json:{decision,comment:$('dc'+id).value}});toast('Qərar qeyd olundu');refreshAppr();openMine()}catch(e){toast(e.message)}
+}
+
+$('btnBulkMove').onclick=()=>openBulkMove();
+function openBulkMove(){
+  const ids=[...S.selected];
+  if(!ids.length)return toast('Əvvəl namizədləri seçin');
+  const others=S.vacancies.filter(v=>v.id!=S.vid&&v.status==='open');
+  if(!others.length)return toast('Köçürmək üçün başqa açıq vakansiya yoxdur');
+  $('modal').innerHTML=`<h3 style="margin-top:0">Bir neçə namizədi köçür</h3>
+    <p class="small muted">${ids.length} namizəd seçilib. CV-lər yeni vakansiyanın meyarları ilə yenidən qiymətləndiriləcək; uyğun olmayan və təkrar fayllar köçürülmədən siyahıda göstəriləcək.</p>
+    <select id="mvV" style="width:100%">${others.map(v=>`<option value="${v.id}">${esc(v.title)}</option>`).join('')}</select>
+    <label style="display:block;margin-top:8px"><input type="checkbox" id="mvR" checked> Yeni meyarlarla yenidən qiymətləndir</label>
+    <div style="display:flex;gap:8px;margin-top:12px"><button onclick="doBulkMove()">Seçilənləri köçür</button><button class="sec" onclick="$('modalWrap').classList.add('hidden')">Ləğv et</button></div>`;
+  $('modalWrap').classList.remove('hidden');
+}
+function updateBulkDelete(){const b=$('btnBulkDelete');if(!b)return;b.textContent=`Seçilənləri Səbətə at (${S.selected.size})`;b.disabled=!S.selected.size}
+$('btnBulkDelete').onclick=async()=>{
+  const ids=[...S.selected];if(!ids.length)return;
+  if(!confirm(`${ids.length} namizəd Səbətə atılsın? Onların aktiv müsahibə dəvətləri ləğv olunacaq və təqvim hadisələri silinəcək. Səbətdən 30 gün ərzində bərpa etmək olar.`))return;
+  try{
+    const r=await api('/api/candidates/bulk-delete',{method:'POST',json:{ids}});
+    S.selected.clear();toast(`Səbətə atıldı: ${r.deleted}`+(r.not_found?`; tapılmadı: ${r.not_found}`:''));
+    await loadCandidates();render();loadVacancies(S.vid).catch(()=>{});
+  }catch(e){toast(e.message)}
+};
+async function doBulkMove(){
+  const ids=[...S.selected];if(!ids.length)return;
+  try{
+    const r=await api('/api/candidates/move',{method:'POST',json:{ids,vacancy_id:+$('mvV').value,rescore:$('mvR').checked}});
+    $('modalWrap').classList.add('hidden');S.selected.clear();
+    const msg=`Köçürüldü: ${r.moved.length}; köçürülmədi: ${r.skipped.length}`;
+    toast(msg+(r.skipped.length?' — səbəblər konsolda deyil, aşağıdakı pəncərədə göstəriləcək':''));
+    if(r.skipped.length){
+      $('modal').innerHTML=`<h3>Köçürmə nəticəsi</h3><p><b>${r.moved.length}</b> namizəd köçürüldü.</p><h4>Köçürülməyənlər</h4>${r.skipped.map(x=>`<div class="note">#${x.id}: ${esc(x.reason)}</div>`).join('')}<button onclick="$('modalWrap').classList.add('hidden')">Bağla</button>`;
+      $('modalWrap').classList.remove('hidden');
+    }
+    await loadVacancies(S.vid);
+  }catch(e){toast(e.message)}
+}
+
+function openMove(id){
+  const others=S.vacancies.filter(v=>v.id!=S.vid&&v.status==='open');
+  if(!others.length){toast('Köçürmək üçün başqa açıq vakansiya yoxdur');return}
+  $('modal').innerHTML=`<h3 style="margin-top:0">Namizədi başqa vakansiyaya köçür</h3>
+  <p class="small muted">CV təkrar oxunmur, yeni vakansiyanın meyarları ilə yenidən qiymətləndirilir. Müsahibə sualları sıfırlanır, gözləyən təsdiq və vaxt linkləri ləğv olunur. Köhnə scorecard-lar saxlanır.</p>
+  <select id="mvV" style="width:100%">${others.map(v=>`<option value="${v.id}">${esc(v.title)}</option>`).join('')}</select>
+  <label style="display:block;margin-top:8px"><input type="checkbox" id="mvR" checked> Yeni meyarlarla yenidən qiymətləndir</label>
+  <div style="display:flex;gap:8px;margin-top:12px"><button onclick="doMove(${id})">Köçür</button><button class="sec" onclick="$('modalWrap').classList.add('hidden')">Ləğv et</button></div>`;
+  $('modalWrap').classList.remove('hidden');
+}
+async function doMove(id){
+  try{const r=await api('/api/candidates/move',{method:'POST',json:{ids:[id],vacancy_id:+$('mvV').value,rescore:$('mvR').checked}});
+    if(r.skipped.length){toast(r.skipped[0].reason);return}
+    $('modalWrap').classList.add('hidden');closeDrawer();toast('Köçürüldü');await loadVacancies(S.vid)}catch(e){toast(e.message)}
+}
+
+$('btnSaveTpl').onclick=async()=>{
+  const v=vac(); if(!v) return;
+  const name=prompt('Şablonun adı:',v.title); if(!name) return;
+  try{await api('/api/vacancy-templates',{method:'POST',json:{vacancy_id:v.id,name}});toast('Şablon saxlandı')}catch(e){toast(e.message)}
+};
+$('btnTpl').onclick=openTpl;
+async function openTpl(){
+  const list=await api('/api/vacancy-templates');
+  $('modal').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Vakansiya şablonları</h3><button class="sec" onclick="$('modalWrap').classList.add('hidden')">Bağla</button></div>
+  <p class="small muted">Şablon təsvir və meyarları (mütləq tələblər, ballı meyarlar, keçid balı) saxlayır. Şablon yaratmaq üçün vakansiyanı seçib "Şablon kimi saxla" basın.</p>
+  ${list.map(t=>`<div class="note" style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b>${esc(t.name)}</b><div class="small muted">${t.must} mütləq tələb · ${t.scored} meyar${t.created_by?' · '+esc(t.created_by):''}</div></div>
+    <div style="display:flex;gap:6px"><button onclick="useTpl(${t.id},'${esc(t.name).replace(/'/g,'')}')">Vakansiya yarat</button><button class="sec del" onclick="delTpl(${t.id})">Sil</button></div></div>`).join('')||'<div class="muted">Hələ şablon yoxdur.</div>'}`;
+  $('modalWrap').classList.remove('hidden');
+}
+async function useTpl(id,name){
+  const title=prompt('Yeni vakansiyanın adı:',name); if(!title) return;
+  try{const r=await api(`/api/vacancy-templates/${id}/use`,{method:'POST',json:{title}});$('modalWrap').classList.add('hidden');await loadVacancies(r.id);toast('Vakansiya yaradıldı: meyarları yoxlayın')}catch(e){toast(e.message)}
+}
+async function delTpl(id){if(!confirm('Şablon silinsin?'))return;try{await api(`/api/vacancy-templates/${id}`,{method:'DELETE'});openTpl()}catch(e){toast(e.message)}}
+
+$('btnZip').onclick=()=>{if(!S.vid){toast('Əvvəl vakansiya seçin');return}$('zipIn').click()};
+$('zipIn').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  const authorized=confirm('ZIP daxilindəki HƏR namizədin xarici AI xidmətlərinə ötürülmə üçün ayrıca razılığı alınıb və sənədləşdirilib?\n\nOK: Razılıq var. Cancel: CV-lər yalnız HR baxışında qalacaq.');
+  toast('ZIP yüklənir...');
+  try{const fd=new FormData();fd.append('file',f);fd.append('crossborder',authorized?'1':'');const r=await api(`/api/vacancies/${S.vid}/import-zip`,{method:'POST',body:fd});
+    toast(`${r.queued} CV AI növbəsinə qoyuldu, ${r.manual_review||0} CV HR baxışında saxlanıldı`);await loadVacancies(S.vid)}catch(err){toast(err.message)}
+};
+
+$('btnMailbox').onclick=async()=>{
+  const b=$('btnMailbox');b.disabled=true;toast('Email qutusu yoxlanır...');
+  try{const r=await api('/api/mailbox/poll',{method:'POST'});
+    toast(`${r.queued} CV növbəyə qoyuldu`+(r.unmatched?`, ${r.unmatched} məktubda vakansiya adı tapılmadı`:'')+(r.skipped?`, ${r.skipped} fayl buraxıldı`:''));
+    if(S.vid) await loadVacancies(S.vid)}catch(err){toast(err.message)}finally{b.disabled=false}
+};
+async function initMailbox(){try{const m=await api('/api/mailbox/status');$('btnMailbox').classList.toggle('hidden',!m.configured)}catch(e){}}
+
+/* ---------------- fəaliyyət jurnalı (admin) ---------------- */
+const EV_AZ={login_ok:'Giriş',login_fail:'Uğursuz giriş',login_blocked:'Kilidli hesaba cəhd',lockout:'Hesab kilidləndi',logout:'Çıxış',sessions_revoked:'Sessiya bağlandı',user_created:'İstifadəçi dəvət olundu',user_updated:'İstifadəçi dəyişdirildi',account_verified:'Hesab təsdiqləndi',register_requested:'Qeydiyyat sorğusu',register_verified:'Qeydiyyat: email təsdiqləndi',register_approved:'Qeydiyyat təsdiqləndi',register_rejected:'Qeydiyyat rədd edildi',password_changed:'Parol dəyişdi',password_reset:'Parol sıfırlandı',username_changed:'İstifadəçi adı dəyişdi',email_changed:'Email dəyişdi'};
+let ACT={rows:[],last:0};
+$('btnActivity').onclick=()=>openActivity();
+$('btnEmailDiag').onclick=()=>openEmailDiag();
+async function openEmailDiag(to){
+  $('modalWrap').classList.remove('hidden');
+  $('modal').innerHTML='<h3>Email diaqnostika</h3><p class="muted small">Yoxlanır...</p>';
+  try{
+    const d=await api('/api/admin/email/diagnose',{method:'POST',json:{to:to||''}});
+    const steps=d.steps.map(x=>`<tr><td>${x.ok?'✅':'❌'}</td><td>${esc(x.step)}</td><td class="small muted">${esc(x.info||'')}</td></tr>`).join('');
+    const probs=(d.problems||[]).map(p=>`<tr><td>${esc(p.created_at||'')}</td><td>${esc(p.kind)}</td><td>${esc(p.to_email)}</td><td>${esc(p.status)}</td><td class="small">${esc(p.error||'')}</td></tr>`).join('');
+    $('modal').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Email diaqnostika</h3><button class="sec" onclick="$('modalWrap').classList.add('hidden')">Bağla</button></div>
+      <p>${d.ok?'<b style="color:var(--ok)">SMTP işləyir.</b>':'<b style="color:var(--bad)">Problem tapıldı: aşağıdakı ❌ sətirlərə baxın.</b>'}</p>
+      <div class="tablewrap"><table><tbody>${steps}</tbody></table></div>
+      <div class="wr" style="display:flex;gap:8px;margin:10px 0"><input id="diagTo" placeholder="Sınaq məktubu üçün email" style="flex:1"><button onclick="openEmailDiag($('diagTo').value)">Sınaq məktubu göndər</button></div>
+      <h4>Son göndərilməyən məktublar</h4>${probs?`<div class="tablewrap"><table><thead><tr><th>Tarix</th><th>Növ</th><th>Kimə</th><th>Status</th><th>Səbəb</th></tr></thead><tbody>${probs}</tbody></table></div>`:'<div class="muted">Yoxdur.</div>'}`;
+  }catch(e){$('modal').innerHTML=`<h3>Email diaqnostika</h3><div class="warnbox">${esc(e.message)}</div><button class="sec" onclick="$('modalWrap').classList.add('hidden')">Bağla</button>`}
+}
+async function resendResult(id,dl){
+  try{
+    const r=await api(`/api/candidates/${id}/resend-result-email`,{method:'POST',json:{offer_deadline:dl||''}});
+    toast(r.ok?'Məktub göndərildi':'Göndərilmədi: '+(r.mail_detail||r.mail_status));
+  }catch(e){
+    if(/son tarix/.test(e.message)){const d=prompt('Cavab üçün yeni son tarix (YYYY-MM-DD HH:MM, Bakı vaxtı):');if(d)return resendResult(id,d)}
+    else toast(e.message)
+  }
+  openDrawer(id,true);
+}
+async function openActivity(){
+  $('modal').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Fəaliyyət jurnalı</h3><button class="sec" onclick="$('modalWrap').classList.add('hidden')">Bağla</button></div>
+  <p class="small muted">Giriş, çıxış, uğursuz cəhdlər, kilidlənmə və hesab dəyişiklikləri. 365 gündən köhnə qeydlər silinir.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><input id="actU" placeholder="istifadəçi adı" autocomplete="off">
+  <select id="actE"><option value="">bütün hadisələr</option>${Object.entries(EV_AZ).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+  <button class="sec" onclick="loadActivity(true)">Axtar</button></div>
+  <div class="tablewrap"><table><thead><tr><th>Vaxt</th><th>İstifadəçi</th><th>Hadisə</th><th>Təfərrüat</th><th>IP</th><th>Cihaz</th></tr></thead><tbody id="actBody"></tbody></table></div>
+  <div style="margin-top:8px"><button class="sec hidden" id="actMore" onclick="loadActivity(false)">Daha çox</button></div>`;
+  $('modalWrap').classList.remove('hidden');
+  loadActivity(true);
+}
+async function loadActivity(reset){
+  if(reset){ACT={rows:[],last:0};$('actBody').innerHTML=''}
+  try{
+    const q=new URLSearchParams({user:$('actU').value,event:$('actE').value,limit:'100'});if(ACT.last)q.set('before',ACT.last);
+    const rows=await api('/api/activity?'+q);
+    const bad=new Set(['login_fail','login_blocked','lockout']);
+    $('actBody').insertAdjacentHTML('beforeend',rows.map(r=>`<tr><td>${fmtT(r.created_at)}</td><td>${esc(r.username||'')}</td><td${bad.has(r.event)?' style="color:var(--bad)"':''}>${esc(EV_AZ[r.event]||r.event)}</td><td>${esc(r.detail||'')}</td><td>${esc(r.ip||'')}</td><td>${esc(r.device||'')}</td></tr>`).join(''));
+    if(rows.length)ACT.last=rows[rows.length-1].id;
+    $('actMore').classList.toggle('hidden',rows.length<100);
+  }catch(e){toast(e.message)}
+}
+
+/* ---------------- istifadəçilər (admin) ---------------- */
+$('btnUsers').onclick=openUsers;
+function userPresence(u){
+  if(!u.active) return '<span class="pres off"><i></i>Söndürülüb</span>';
+  if(u.locked) return '<span class="pres off"><i></i>Kilidli</span>';
+  if(u.online) return `<span class="pres on"><i></i>Onlayn</span><div class="small muted">${u.sessions} sessiya</div>`;
+  if(u.sessions) return `<span class="pres"><i></i>Oflayn</span><div class="small muted">${u.sessions} açıq sessiya${u.last_seen?' · son: '+esc(fmtDate(u.last_seen)):''}</div>`;
+  return `<span class="pres"><i></i>Sessiya yoxdur</span>${u.last_seen?`<div class="small muted">son: ${esc(fmtDate(u.last_seen))}</div>`:''}`;
+}
+async function openUsers(){
+  const all=await api('/api/users');
+  const pending=all.filter(u=>u.approval==='pending'),list=all.filter(u=>u.approval!=='pending');
+  $('modal').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">İstifadəçilər</h3><button class="sec" onclick="$('modalWrap').classList.add('hidden')">Bağla</button></div>
+  ${pending.length?`<h4>Qeydiyyat sorğuları (${pending.length})</h4>
+  <div class="tablewrap"><table><thead><tr><th>Sorğu verən</th><th>Email</th><th>Rol</th><th></th></tr></thead><tbody>
+  ${pending.map(u=>`<tr data-id="${u.id}"><td><b>${esc(u.username)}</b><div class="small muted">${esc(u.display_name||'')} · ${esc(toLocalTs(u.created_at))}</div></td>
+    <td>${esc(u.email||'')}<div class="small" style="color:${u.email_verified?'var(--ok)':'var(--bad)'}">${u.email_verified?'Email təsdiqlənib':'Email hələ təsdiqlənməyib'}</div></td>
+    <td><select class="ur">${['viewer','hr','admin'].map(r=>`<option value="${r}">${ROLE_AZ[r]}</option>`).join('')}</select></td>
+    <td><button ${u.email_verified?'':'disabled'} onclick="approveUser(${u.id},this)">Təsdiqlə</button> <button class="sec" onclick="rejectUser(${u.id})">Rədd et</button></td></tr>`).join('')}
+  </tbody></table></div><p class="small muted">Rolu özünüz seçin: ən az icazə "yalnız baxış"dır. Təsdiqdən sonra istifadəçiyə məktub gedir. Emailini təsdiqləməyən sorğular 7 gündən sonra silinir.</p>`:''}
+  <p class="small muted">Admin: hər şey və istifadəçi idarəsi. HR: vakansiya, CV və qərarlarla işləyir. Yalnız baxış: məlumatı görür, dəyişdirə bilmir (məs. hiring manager).</p>
+  <div class="tablewrap"><table><thead><tr><th>İstifadəçi</th><th>Status (avtomatik)</th><th>Rol</th><th>Hesab</th><th>Email</th><th>Müvəqqəti parol</th><th></th></tr></thead><tbody>
+  ${list.map(u=>`<tr data-id="${u.id}"><td><b>${esc(u.username)}</b><div class="small muted">${esc(u.display_name||'')}</div>${u.locked?`<div class="small" style="color:var(--bad)">Kilidlidir <a href="#" onclick="unlockUser(${u.id});return false">kilidi aç</a></div>`:''}${u.email_verified?'':`<div class="small" style="color:var(--bad)">Təsdiqlənməyib <a href="#" onclick="resendVerify(${u.id});return false">yenidən göndər</a></div>`}</td>
+    <td>${userPresence(u)}</td>
+    <td><select class="ur">${['admin','hr','viewer'].map(r=>`<option value="${r}" ${r===u.role?'selected':''}>${ROLE_AZ[r]}</option>`).join('')}</select></td>
+    <td><select class="ua"><option value="1" ${u.active?'selected':''}>Aktiv</option><option value="0" ${u.active?'':'selected'}>Söndürülüb</option></select></td>
+    <td><input class="ue" type="email" value="${esc(u.email||'')}" placeholder="ad@sirket.az" autocomplete="off"></td>
+    <td><input class="up" type="password" placeholder="sıfırlamaq üçün yazın" autocomplete="new-password"></td>
+    <td><button class="sec" onclick="saveUser(${u.id},this)">Yadda saxla</button>
+      ${u.sessions?`<div class="small" style="margin-top:4px"><a href="#" onclick="revokeUserSessions(${u.id});return false">sessiyaları bağla</a></div>`:''}${u.id!==S.user?.id?`<button class="sec" style="color:var(--bad);margin-top:4px" onclick="deleteUser(${u.id})">İstifadəçini sil</button>`:''}</td></tr>`).join('')}
+  </tbody></table></div>
+  <h4>Yeni istifadəçi</h4>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <input id="nuU" placeholder="istifadəçi adı (latın)" autocomplete="off">
+    <input id="nuN" placeholder="ad (göstəriləcək)" autocomplete="off">
+    <input id="nuE" type="email" placeholder="email (məcburi)" autocomplete="off">
+    <input id="nuP" type="password" placeholder="müvəqqəti parol (min 8)" autocomplete="new-password">
+    <select id="nuR"><option value="hr">HR</option><option value="viewer">yalnız baxış</option><option value="admin">admin</option></select>
+    <button onclick="addUser()">Dəvət et</button></div>
+  <p class="small muted">Hesab təsdiqlənənə qədər giriş mümkün deyil. İstifadəçi emailindəki linklə təsdiqləyib öz parolunu təyin edir. Mövcud istifadəçinin emailini dəyişsəniz, təsdiq linki yeni ünvana gedir.</p>`;
+  $('modalWrap').classList.remove('hidden');
+}
+async function saveUser(id,btn){
+  const tr=btn.closest('tr'),body={role:tr.querySelector('.ur').value,active:tr.querySelector('.ua').value==='1'};
+  const pw=tr.querySelector('.up').value; if(pw) body.password=pw;
+  body.email=tr.querySelector('.ue').value;
+  try{const r=await api(`/api/users/${id}`,{method:'PATCH',json:body});toast(r.email_pending?'Yadda saxlandı. Email dəyişikliyi üçün təsdiq linki yeni ünvana göndərildi':'Yadda saxlandı');openUsers()}catch(e){toast(e.message)}
+}
+async function approveUser(id,btn){
+  const role=btn.closest('tr').querySelector('.ur').value;
+  if(!confirm('Bu istifadəçiyə "'+ROLE_AZ[role]+'" rolu ilə giriş icazəsi verilsin?'))return;
+  try{await api(`/api/users/${id}/approve`,{method:'POST',json:{role}});toast('Təsdiqləndi, istifadəçiyə məktub getdi');openUsers()}catch(e){toast(e.message)}
+}
+async function rejectUser(id){if(!confirm('Sorğu rədd edilsin və silinsin?'))return;try{await api(`/api/users/${id}/reject`,{method:'POST'});toast('Sorğu rədd edildi');openUsers()}catch(e){toast(e.message)}}
+async function unlockUser(id){try{await api(`/api/users/${id}`,{method:'PATCH',json:{unlock:true}});toast('Kilid açıldı');openUsers()}catch(e){toast(e.message)}}
+async function deleteUser(id){
+  if(!confirm('Hesab birdəfəlik silinsin? Sessiyalar və giriş məlumatları silinəcək. CV, vakansiya və qiymətləndirmələr saxlanılacaq.'))return;
+  try{await api(`/api/users/${id}`,{method:'DELETE'});toast('İstifadəçi silindi');await openUsers()}catch(e){toast(e.message)}
+}
+async function revokeUserSessions(id){if(!confirm('Bu istifadəçinin bütün sessiyaları bağlansın?')) return;try{const r=await api(`/api/users/${id}/revoke-sessions`,{method:'POST'});toast(r.revoked?r.revoked+' sessiya bağlandı':'Açıq sessiya yox idi (artıq bağlıdır)');openUsers()}catch(e){toast(e.message)}}
+async function resendVerify(id){try{const r=await api(`/api/users/${id}`,{method:'PATCH',json:{resend_verify:true}});if(r.mail==='sent')toast('Təsdiq məktubu göndərildi');else prompt('Email göndərilmədi. Linki əllə göndərin:',r.link||'')}catch(e){toast(e.message)}}
+async function addUser(){
+  try{const r=await api('/api/users',{method:'POST',json:{username:$('nuU').value,display_name:$('nuN').value,password:$('nuP').value,role:$('nuR').value,email:$('nuE').value}});if(r.mail==='sent')toast('Dəvət emailə göndərildi');else prompt('Email göndərilmədi (SMTP yoxdur). Bu təsdiq linkini istifadəçiyə özünüz göndərin:',r.link);openUsers()}
+  catch(e){toast(e.message)}
+}
+
+async function retryOutcome9(id){if(!confirm('Uğursuz nəticə məktubu yenidən göndərilsin?'))return;try{const r=await api(`/api/candidates/${id}/retry-outcome`,{method:'POST'});toast('Email: '+r.mail_status)}catch(e){toast(e.message)}}
+function side9(closed){document.body.classList.toggle('side-closed',closed);$('sideToggle').setAttribute('aria-expanded',String(!closed));$('sideToggleText').classList.toggle('hidden',!closed);$('sideToggle').setAttribute('aria-label',closed?'Menyunu aç':'Menyunu bağla');try{localStorage.setItem('ats-side-closed',closed?'1':'0')}catch(e){}}
+$('sideToggle').onclick=()=>side9(!document.body.classList.contains('side-closed'));try{side9(localStorage.getItem('ats-side-closed')==='1')}catch(e){}
+function questions9(c){return `<div id="questions9">${c.interview.map(q=>questionRow9(q)).join('')}</div><button class="sec wr" onclick="$('questions9').insertAdjacentHTML('beforeend',questionRow9({}))">+ Sual</button> <button class="wr" onclick="saveQuestions9(${c.id}).then(()=>openDrawer(${c.id},true))">Sualları saxla</button>`}
+function questionRow9(q){return `<div class="note q9" data-source="${esc(q.source||'HR')}"><label>Sual <textarea class="qtext9" rows="2">${esc(q.question||'')}</textarea></label>
+  <div style="display:grid;grid-template-columns:1fr 90px 90px;gap:8px"><label>Meyar <input class="qreason9" value="${esc(q.reason||'')}"></label><label>Çəki <input class="qw9" type="number" min="1" max="100" value="${Number(q.weight)||1}"></label><label>Minimum <input class="qm9" type="number" min="0" max="100" value="${Number(q.minimum??60)}"></label></div>
+  <label>Namizədin cavabı <textarea class="qa9" rows="2">${esc(q.answer||'')}</textarea></label>
+  <label>HR şərhi (cavaba qiymətiniz) <textarea class="qc9" rows="2" placeholder="Məs: nümunə ilə izah etdi, amma praktiki təcrübə zəifdir">${esc(q.comment||'')}</textarea></label>
+  <div style="display:flex;gap:8px;align-items:end;justify-content:space-between"><label>HR balı (0–100) <input class="qs9" type="number" min="0" max="100" value="${q.score??''}" style="width:110px"></label><button class="sec wr" onclick="this.closest('.q9').remove()">Sualı sil</button></div></div>`}
+function readQuestions9(){return [...document.querySelectorAll('.q9')].map(e=>{const sc=e.querySelector('.qs9').value;return {question:e.querySelector('.qtext9').value,reason:e.querySelector('.qreason9').value,weight:Number(e.querySelector('.qw9').value),minimum:Number(e.querySelector('.qm9').value),answer:e.querySelector('.qa9').value,comment:e.querySelector('.qc9').value,score:sc===''?null:Number(sc),source:e.dataset.source}})}
+async function saveQuestions9(id){try{await api(`/api/candidates/${id}/interview-questions`,{method:'PUT',json:{questions:readQuestions9()}});toast('Suallar saxlandı')}catch(e){toast(e.message);throw e}}
+function resultBlock(c){
+  const ev=(c.x&&c.x.evaluation)||{}, r=c.interview_result||{};
+  const pct=v=>v==null?'—':`${v} / 100`;
+  const qsMissing=(c.interview||[]).filter(q=>q.score==null).length;
+  const att={attended:'İştirak edib',absent:'İştirak etməyib',unknown:'Məlum deyil'}[ev.attendance]||'Qeyd olunmayıb';
+  return `<div class="hint">Ümumi bal iki hissədən hesablanır: <b>Scorecard</b> (meyarlar üzrə 1–5 → 0–100) və <b>Suallar</b> (hər cavaba verilən 0–100 bal, çəkiyə görə). İkisi bərabər çəki ilə toplanır. Bal tövsiyədir; namizədin mərhələsini (Təklif / Rədd edilib) siz seçirsiniz.</div>
+  <div class="grid3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0">
+    <div class="note"><div class="small muted">Scorecard</div><b style="font-size:20px">${pct(ev.scorecard_pct)}</b><div class="small muted">${ev.scorecard_count||0} qiymət</div></div>
+    <div class="note"><div class="small muted">Suallar</div><b style="font-size:20px">${pct(ev.questions_pct)}</b><div class="small muted">${(c.interview||[]).length} sual${qsMissing?`, ${qsMissing} balsız`:''}</div></div>
+    <div class="note" style="border-color:var(--accent)"><div class="small muted">Ümumi müsahibə balı</div><b style="font-size:24px">${pct(ev.combined)}</b><div class="small muted">İştirak: ${esc(att)}</div></div>
+  </div>
+  <h4>Suallara görə hesabla</h4>
+  <p class="small muted" style="margin-top:0">Müsahibə vaxtı bitdikdən sonra işləyir. HR balları "Suallar" tabında yazılan ballardır.</p>
+  <label>Keçid balı <input id="threshold9" type="number" min="0" max="100" value="${Number(r.threshold??75)}" style="width:90px"></label>
+  <div class="wr" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+    <button onclick="assess9(${c.id},'attended',true)">HR balları ilə hesabla</button>
+    <button class="sec" onclick="assess9(${c.id},'attended',false)">AI ilə qiymətləndir</button>
+    <button class="sec" onclick="assess9(${c.id},'absent',true,${Number(c.latest_schedule_id)})">İştirak etməyib (təsdiq)</button>
+    <button class="sec" onclick="retryOutcome9(${c.id})">Nəticə məktubunu təkrar göndər</button></div>
+  <div id="result9" class="small" style="margin-top:8px">${r.recommendation?`Son hesablama: ${r.total??'—'} / 100 · ${esc({offer_review:'Təklif tövsiyə olunur',reject_review:'Rədd tövsiyə olunur',absence_review:'İştirak etməyib',review:'HR baxmalıdır'}[r.recommendation]||r.recommendation)}`:''}</div>`;
+}
+async function assess9(id,attendance,manual,schedule_id){try{if(attendance==='absent'&&!confirm('Namizədin iştirak etmədiyini təsdiqləyirsiniz?'))return;const qs=(S.detail&&S.detail.id===id?S.detail.interview:[])||[];if(manual&&attendance==='attended'&&qs.some(q=>q.score==null)){toast('"Suallar" tabında hər suala HR balı yazıb saxlayın');S.dtab='qs';renderDrawer();return}const scores=manual&&attendance==='attended'?qs.map(q=>q.score):[];const r=await api(`/api/candidates/${id}/interview-assessment`,{method:'POST',json:{attendance,schedule_id,threshold:Number($('threshold9').value),scores}});toast(`Nəticə: ${r.total??'—'} / 100`+(r.auto&&r.auto.applied?' · avtomatik mərhələ: '+(STAGE_AZ[r.auto.stage]||r.auto.stage):''));S.dtab='result';await openDrawer(id,true);if(r.auto&&r.auto.applied){await loadCandidates();render();return}if(r.recommendation==='offer_review'||r.recommendation==='reject_review'){const b=document.createElement('button');b.textContent=r.recommendation==='offer_review'?'Təklif mərhələsinə keçir':'Rədd edilib mərhələsinə keçir';b.onclick=()=>changeStage(id,r.recommendation==='offer_review'?'Offer':'Rejected');$('result9').append(document.createElement('br'),b);} }catch(e){toast(e.message)}}
+async function acceptRequest9(id){if(!confirm('Namizədin istədiyi vaxt son təklif kimi göndərilsin? Namizəd yalnız "Uyğundur" və ya "Uyğun deyil" seçə biləcək.'))return;try{await api(`/api/schedules/${id}/accept-request`,{method:'POST'});toast('Son təklif göndərildi');if(S.detail)await openDrawer(S.detail.id,true);else await renderInterviews9()}catch(e){toast(e.message)}}
+setInterval(()=>{if(S.view==='interviews'&&!S.detail)renderInterviews9()},30000);
+async function markAbsent9(cid,schedule_id){
+  if(!confirm('Namizəd müsahibəyə qatılmayıb? Avtomatik diskvalifikasiya və rədd məktubu tətbiq oluna bilər.'))return;
+  try{const r=await api(`/api/candidates/${cid}/interview-assessment`,{method:'POST',json:{attendance:'absent',schedule_id,threshold:75,scores:[]}});
+    toast(r.auto&&r.auto.applied?'Namizəd diskvalifikasiya edildi':'İştirak qeyd edildi');await renderInterviews9()}catch(e){toast(e.message)}
+}
+async function renderInterviews9(){const root=$('view-interviews');try{const all=await api('/api/interviews');if(S.view!=='interviews')return;
+  const rows=all.filter(r=>!r.archived);
+  const statuses={open:'Dəvət göndərilib',booked:'Planlaşdırılıb',declined:'Başqa vaxt istəyib',cancelled:'Ləğv edilib',expired:'Linkin vaxtı bitib',awaiting_result:'Nəticə gözlənilir',assessed:'Qiymətləndirilib'};
+  const OUT={offer:['Təklif','warn'],accepted:['Qəbul etdi','ok'],rejected:['Rədd edilib','bad'],not_passed:['Keçmədi','bad']};
+  const cnt=k=>rows.filter(r=>r.outcome===k).length;
+  root.innerHTML=`<div class="card"><h3>Müsahibələr — bütün aktiv vakansiyalar</h3>
+  <div class="hint">💡 <b>Namizədin adına klikləyin</b> — müsahibə pəncərəsi açılır: <b>Vaxt və status</b>, <b>Scorecard</b>, <b>Suallar</b>, <b>Nəticə</b>, <b>Email</b> (təklif və rədd məktubları buradan göndərilir) və <b>Təsdiq</b> (təklif / işə qəbul sorğuları). <b>"Namizədin qeydi"</b> sütunu: namizəd təklif olunan vaxta "uyğun deyil" deyib boş vaxtlarını yazıbsa, onun sözləri burada görünür; sistem bu qeydə görə vaxtı tapıbsa, altında "avtomatik yerləşdirdi" yazılır. Müsahibələr vaxta görə sıralanır: əvvəl yaxınlaşanlar, sonra keçmişlər ("Vaxt" filtri ilə yalnız gələcək və ya keçmişi göstərə bilərsiniz). Hər namizəd bir dəfə göstərilir (ən son vaxt); əvvəlki vaxtlar və ləğv səbəbləri "Vaxt və status" tabındadır. <b>Nəticə</b> sütunu: Təklif, Qəbul etdi, Rədd edilib və ya Keçmədi.</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="sec" onclick="renderInterviews9()">Yenilə</button>
+    <select id="intTime" style="width:auto" aria-label="Vaxt üzrə filtr" onchange="S.intTime=this.value;renderInterviews9()"><option value="" ${!S.intTime?'selected':''}>Bütün vaxtlar</option><option value="upcoming" ${S.intTime==='upcoming'?'selected':''}>Yalnız gələcək</option><option value="past" ${S.intTime==='past'?'selected':''}>Yalnız keçmiş</option></select>
+    <select id="intFilter" style="width:auto" aria-label="Nəticə üzrə filtr" onchange="S.intFilter=this.value;renderInterviews9()"><option value="">Hamısı (${rows.length})</option><option value="pending" ${S.intFilter==='pending'?'selected':''}>Nəticəsiz</option>${Object.entries(OUT).map(([k,[l]])=>`<option value="${k}" ${S.intFilter===k?'selected':''}>${l} (${cnt(k)})</option>`).join('')}</select></div>
+  <div class="tablewrap"><table><thead><tr><th>Namizəd</th><th>Vakansiya</th><th>Əlaqə</th><th>Tarix</th><th>Status</th><th title="Namizəd təklif olunan vaxta &quot;uyğun deyil&quot; deyib boş vaxtlarını yazıbsa, onun qeydi burada görünür">Namizədin qeydi</th><th>İştirak / bal</th><th>Nəticə</th><th>Təqvim</th></tr></thead><tbody>${rows.filter(r=>(!S.intTime||(S.intTime==='past'?r.past:!r.past))&&(!S.intFilter||(S.intFilter==='pending'?!r.outcome:r.outcome===S.intFilter))).map(r=>{const o=OUT[r.outcome];const a=r.assessment||{};return `<tr>
+    <td><button class="sec" onclick="openDrawer(${r.candidate_id},false,'int')">${esc(S.blind?'#'+r.candidate_id:r.name||'#'+r.candidate_id)}</button></td>
+    <td>${esc(r.vacancy)}</td><td>${S.blind?'—':esc(r.email||'')+'<br>'+esc(r.phone||'')}</td>
+    <td>${esc(r.when||'—')}${r.final?'<div class="small muted">son təklif</div>':''}${(r.interviewers||[]).length?`<div class="small muted">Müsahibəçi: ${r.interviewers.map(esc).join(', ')}</div>`:''}</td>
+    <td>${esc(statuses[r.status]||r.status)}${r.reason_az?`<div class="small muted">${esc(r.reason_az)}</div>`:''}${r.status==='awaiting_result'?` <button class="sec wr" onclick="markAbsent9(${r.candidate_id},${r.id})">İştirak etməyib</button>`:''}</td>
+    <td>${r.requested?esc(r.requested):(r.candidate_note?'':'—')}${r.candidate_note?`<div class="small muted" title="Namizədin boş vaxt qeydi">“${esc(r.candidate_note)}”</div>${r.auto_placed?'<div class="small" style="color:var(--ok,#15803d)">→ sistem bu qeydə görə vaxtı avtomatik yerləşdirdi</div>':''}`:''}${r.status==='declined'?` <button class="sec wr" onclick="openDrawer(${r.candidate_id},false,'int')">Son vaxtı təklif et</button>`:''}</td>
+    <td>${a.attendance?esc({attended:'İştirak edib',absent:'İştirak etməyib',unknown:'—'}[a.attendance]||a.attendance):'—'}${a.total!=null?' · '+a.total:''}</td>
+    <td>${o?`<span class="badge ${o[1]}">${o[0]}</span>`:'—'}</td>
+    <td>${r.calendar?'Sinxron':'—'}</td></tr>`}).join('')||'<tr><td colspan="9" class="muted">Hələ müsahibə yoxdur.</td></tr>'}</tbody></table></div></div>`}catch(e){root.innerHTML='<div class="card warnbox">'+esc(e.message)+'</div>'}}
+
+</script>
+</body>
+</html>

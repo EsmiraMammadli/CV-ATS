@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Parolun sıfırlanması</title>
+<style>
+:root{--bg:#edf0f4;--panel:#fff;--ink:#17212b;--muted:#5d6a79;--line:#d8dfe7;--accent:#2457c5;--ok:#1f7a55;--ok-soft:#dbf1e6;--bad:#b3372f}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:15px}
+main{max-width:460px;margin:0 auto;padding:40px 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px}
+h1{margin:0 0 6px;font-size:22px}
+.muted{color:var(--muted)}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;font:inherit}
+button{margin-top:16px;cursor:pointer;border:0;border-radius:6px;padding:11px 20px;background:var(--accent);color:#fff;font:inherit;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.err{color:var(--bad);margin-top:10px;font-size:14px}
+.done{background:var(--ok-soft);color:var(--ok);padding:14px 16px;border-radius:8px;font-weight:600;margin-top:12px}
+.hidden{display:none}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main><div class="card">
+
+  <section id="ask">
+    <h1>Parolu unutdum</h1>
+    <p class="muted">İstifadəçi adınızı və ya hesabınıza yazılmış email ünvanını yazın. Hesab tapılsa, ünvana sıfırlama linki göndəriləcək (1 saat etibarlıdır).</p>
+    <form id="aform">
+      <label for="ident">İstifadəçi adı və ya email</label>
+      <input id="ident" required autocomplete="username">
+      <button id="abtn" type="submit">Link göndər</button>
+      <div class="err" id="aerr" role="alert"></div>
+    </form>
+    <div id="adone" class="hidden">
+      <div class="done">Sorğu qəbul olundu.</div>
+      <p>Hesabınıza email yazılıbsa və sistemdə email göndərişi qurulubsa, link bir neçə dəqiqəyə gəlir. Gəlməsə spam qovluğuna baxın, ya da adminə müraciət edin: o, parolu əl ilə dəyişə bilər.</p>
+    </div>
+    <p class="muted" style="margin-top:18px"><a href="/">Girişə qayıt</a></p>
+  </section>
+
+  <section id="setnew" class="hidden">
+    <h1>Yeni parol</h1>
+    <form id="nform">
+      <label for="np">Yeni parol (ən azı 8 simvol)</label>
+      <input id="np" type="password" required minlength="8" autocomplete="new-password">
+      <label for="np2">Parolu təkrar yazın</label>
+      <input id="np2" type="password" required minlength="8" autocomplete="new-password">
+      <button id="nbtn" type="submit">Parolu dəyiş</button>
+      <div class="err" id="nerr" role="alert"></div>
+    </form>
+    <div id="ndone" class="hidden"><div class="done">Parol dəyişdi.</div><p><a href="/">Daxil ol</a></p></div>
+  </section>
+
+  <section id="bad" class="hidden">
+    <h1>Link etibarsızdır</h1>
+    <p class="muted">Link vaxtı keçib və ya artıq istifadə olunub. <a href="/reset.html">Yenisini sorğulayın</a>.</p>
+  </section>
+
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const token=new URLSearchParams(location.search).get('token');
+async function post(url,body){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.detail||'Xəta baş verdi');
+  return j;
+}
+if(token){
+  // linkdəki token ünvan çubuğunda və tarixçədə qalmasın
+  history.replaceState(null,'','/reset.html');
+  $('ask').classList.add('hidden');
+  (async()=>{
+    try{
+      const r=await fetch('/api/password-reset/info?token='+encodeURIComponent(token));
+      if(!r.ok) throw 0;
+      const j=await r.json();
+      $('setnew').classList.remove('hidden');
+    }catch(e){$('bad').classList.remove('hidden')}
+  })();
+  $('nform').onsubmit=async e=>{
+    e.preventDefault();$('nerr').textContent='';
+    if($('np').value!==$('np2').value){$('nerr').textContent='Parollar eyni deyil';return}
+    $('nbtn').disabled=true;
+    try{
+      await post('/api/password-reset/confirm',{token,password:$('np').value});
+      $('nform').classList.add('hidden');$('ndone').classList.remove('hidden');
+    }catch(err){$('nerr').textContent=err.message;$('nbtn').disabled=false}
+  };
+}else{
+  $('aform').onsubmit=async e=>{
+    e.preventDefault();$('aerr').textContent='';$('abtn').disabled=true;
+    try{
+      await post('/api/password-reset/request',{identifier:$('ident').value});
+      $('aform').classList.add('hidden');$('adone').classList.remove('hidden');
+    }catch(err){$('aerr').textContent=err.message;$('abtn').disabled=false}
+  };
+}
+</script>
+</body>
+</html>

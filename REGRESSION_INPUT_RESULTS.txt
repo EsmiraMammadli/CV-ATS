@@ -1,0 +1,62 @@
+........................................................................ [ 30%]
+........................................................................ [ 60%]
+........................................................................ [ 90%]
+........F.............                                                   [100%]
+=================================== FAILURES ===================================
+___________________________ test_smtp_loopback_wire ____________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fa288f9e900>
+
+    def test_smtp_loopback_wire(monkeypatch):
+        received=[]
+        class Handler(socketserver.StreamRequestHandler):
+            def handle(self):
+                self.wfile.write(b'220 localhost test\r\n')
+                while True:
+                    line=self.rfile.readline()
+                    if not line: return
+                    cmd=line.split()[0].upper()
+                    if cmd==b'DATA':
+                        self.wfile.write(b'354 continue\r\n'); chunks=[]
+                        while True:
+                            part=self.rfile.readline()
+                            if part in (b'.\r\n',b''): break
+                            chunks.append(part)
+                        received.append(b''.join(chunks)); reply=b'250 accepted\r\n'
+                    elif cmd==b'QUIT':
+                        self.wfile.write(b'221 bye\r\n'); return
+                    else: reply=b'250 OK\r\n'
+                    self.wfile.write(reply)
+        with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True); thread.start()
+            try:
+                for k,v in {'SMTP_HOST':'127.0.0.1','SMTP_PORT':str(server.server_address[1]),'SMTP_SECURITY':'none','SMTP_USER':'','MAIL_FROM':'sender@example.com'}.items(): monkeypatch.setenv(k,v)
+>               mailer.send_smtp('recipient@example.com','Wire probe','Synthetic message',key='wire-test')
+E               TypeError: _fake_smtp() got an unexpected keyword argument 'key'
+
+tests/test_smtp_wire.py:30: TypeError
+=============================== warnings summary ===============================
+tests/test_app.py::test_schedule_slots_booking_and_ics
+tests/test_app.py::test_schedule_slots_booking_and_ics
+tests/test_app.py::test_schedule_slots_booking_and_ics
+tests/test_app.py::test_schedule_slots_booking_and_ics
+tests/test_app.py::test_schedule_slots_booking_and_ics
+  /tmp/atswork/cv-ats-final/tests/test_app.py:659: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f = lambda d: (datetime.utcnow() + timedelta(days=d, hours=4)).strftime("%Y-%m-%dT%H:00")  # noqa: E731
+
+tests/test_app.py::test_candidate_can_decline_single_interview_time_and_hr_is_notified
+  /tmp/atswork/cv-ats-final/tests/test_app.py:1061: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    future = (datetime.utcnow() + timedelta(days=3, hours=4)).strftime("%Y-%m-%dT%H:00")
+
+tests/test_app.py::test_hr_can_propose_new_interview_time_after_candidate_declines
+  /tmp/atswork/cv-ats-final/tests/test_app.py:1277: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    datetime.utcnow() + timedelta(days=3, hours=4)
+
+tests/test_app.py::test_hr_can_propose_new_interview_time_after_candidate_declines
+  /tmp/atswork/cv-ats-final/tests/test_app.py:1296: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    datetime.utcnow() + timedelta(days=5, hours=4)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_smtp_wire.py::test_smtp_loopback_wire - TypeError: _fake_smtp() got an unexpected keyword argument 'key'
+1 failed, 237 passed, 8 warnings in 59.29s

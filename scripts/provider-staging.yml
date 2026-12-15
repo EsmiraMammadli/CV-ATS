@@ -1,0 +1,80 @@
+# Isolated loopback TLS ingress, reached over an owner-authorized SSH tunnel.
+name: cvats-provider-staging
+services:
+  app:
+    build:
+      context: ..
+    restart: unless-stopped
+    environment:
+      PUBLIC_BASE_URL: https://${STAGE_DOMAIN:?Staging hostname required}:18443
+      ADMIN_PASSWORD: ${STAGE_ADMIN_PASSWORD:?Disposable staging password required}
+      SECRET_KEY: ${STAGE_SECRET_KEY:?Unique staging secret required}
+      DB_PATH: /data/ats.db
+      UPLOAD_DIR: /data/uploads
+      DATABASE_URL: ""
+      BACKUP_DIR: /backups
+      BACKUP_ENABLED: "0"
+      BACKUP_OCI_ENABLED: "0"
+      COOKIE_SECURE: "1"
+      TRUST_PROXY: "1"
+      AUTO_DECISIONS: "0"
+      AUTO_HR_USERNAME: ${STAGE_HR_USERNAME:-HR}
+      AUTO_INTERVIEW_MAIL: "1"
+      AUTO_INTERVIEW_STAGE: "1"
+      AUTO_PLAN: "1"
+      AUTO_RESCHEDULE: "1"
+      CHECK_INTERVIEW_CALENDAR: "1"
+      INTERVIEW_DEFAULT_LOCATION: New Life Plaza
+      OFFER_DEFAULT_LOCATION: New Life Plaza
+      ATS_PROVIDER_STAGING: "1"
+      ATS_TEST_RECIPIENT: ${ATS_TEST_RECIPIENT:?Approved recipient required}
+      ATS_TEST_SPEND_APPROVED: ${ATS_TEST_SPEND_APPROVED:-0}
+      ATS_TEST_BUDGET_LEDGER: /budget/reservations.sqlite
+      ATS_TEST_MAX_INPUT_TOKENS: ${ATS_TEST_MAX_INPUT_TOKENS:-}
+      ATS_TEST_MAX_OUTPUT_TOKENS: ${ATS_TEST_MAX_OUTPUT_TOKENS:-}
+      ATS_TEST_PRICED_MODEL: ${ATS_TEST_PRICED_MODEL:-}
+      AI_INPUT_COST_PER_MILLION_USD: ${AI_INPUT_COST_PER_MILLION_USD:-}
+      AI_OUTPUT_COST_PER_MILLION_USD: ${AI_OUTPUT_COST_PER_MILLION_USD:-}
+      AI_AZURE_OCR_COST_PER_1000_PAGES_USD: ${AI_AZURE_OCR_COST_PER_1000_PAGES_USD:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${ATS_TEST_PRICED_MODEL:-}
+      AZURE_DI_ENDPOINT: ${AZURE_DI_ENDPOINT:-}
+      AZURE_DI_KEY: ${AZURE_DI_KEY:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      MS_CLIENT_ID: ${MS_CLIENT_ID:-}
+      MS_CLIENT_SECRET: ${MS_CLIENT_SECRET:-}
+      MS_TENANT: ${MS_TENANT:-common}
+      SHARED_CALENDAR_USER: ${STAGE_SHARED_CALENDAR_USER:-}
+      CALENDAR_DELETED_CHECK_MIN: ${STAGE_CALENDAR_DELETED_CHECK_MIN:-15}
+      AUTO_HR_STRATEGY: ${STAGE_AUTO_HR_STRATEGY:-fixed}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      CALENDAR_INVITE_CANDIDATE: "0"
+      SENTRY_ENV: provider-staging
+      SENTRY_DSN: ${STAGE_SENTRY_DSN:-}
+    volumes:
+      - test-data:/data
+      - test-budget:/budget
+      - test-backups:/backups
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${STAGE_DOMAIN:?}
+    ports:
+      - "127.0.0.1:18443:443"
+    volumes:
+      - ./Caddyfile.staging:/etc/caddy/Caddyfile:ro
+      - test-tls:/data
+      - test-config:/config
+volumes:
+  test-data:
+  test-budget:
+  test-backups:
+  test-tls:
+  test-config:

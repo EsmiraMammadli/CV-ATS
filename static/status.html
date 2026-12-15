@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Namizəd portalı</title>
+<style>
+:root{--bg:#edf0f4;--panel:#fff;--ink:#17212b;--muted:#5d6a79;--line:#d8dfe7;--accent:#2457c5;--ok:#1f7a55;--bad:#b3372f}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:15px}
+main{max-width:760px;margin:0 auto;padding:32px 16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin:0 0 14px}
+h1{margin:0 0 6px;font-size:24px}h2{font-size:18px;margin:0 0 10px}.muted{color:var(--muted)}label{display:block;margin:12px 0 5px;font-weight:600}
+input,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;font:inherit;background:#fff}
+button{margin-top:12px;cursor:pointer;border:0;border-radius:7px;padding:10px 16px;background:var(--accent);color:#fff;font:inherit;font-weight:600}
+button:disabled{opacity:.5;cursor:default}.hidden{display:none}.err{color:var(--bad);margin-top:8px}.ok{color:var(--ok)}
+a{color:var(--accent)}.item{padding:12px 0;border-top:1px solid var(--line)}.notice{background:#f1f5fb;padding:12px;border-radius:8px;font-size:14px}
+ol{padding-left:22px}.docmeta{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <section id="loading" class="card muted">Portal yüklənir...</section>
+  <section id="bad" class="card hidden"><h1>Link etibarsızdır</h1><p class="muted">Linki yenidən yoxlayın və ya HR ilə əlaqə saxlayın.</p></section>
+  <div id="portal" class="hidden">
+    <section class="card">
+      <h1>Namizəd portalı</h1>
+      <p class="muted"><b id="vac"></b> · son yenilənmə: <span id="upd"></span></p>
+      <ol id="steps"></ol>
+      <div id="closed" class="notice hidden">Bu vakansiya üzrə seçim prosesi başa çatıb. Müraciətiniz üçün təşəkkür edirik.</div>
+      <div id="sch" class="hidden"></div>
+    </section>
+    <section class="card">
+      <h2>AI təhlili barədə məlumat</h2>
+      <div class="notice">Süni intellekt yalnız HR mütəxəssisinə kömək edir. Sistem namizədi avtomatik qəbul və ya rədd etmir. Yekun qərar insan tərəfindən verilir.</div>
+      <div id="ai" class="muted" style="margin-top:10px">AI təhlili hələ hazır deyil və ya bu müraciətdə AI emalına razılıq verilməyib. CV HR tərəfindən əl ilə nəzərdən keçirilə bilər.</div>
+    </section>
+    <section class="card">
+      <h2>Əlavə sənəd göndər</h2>
+      <p class="muted">PDF, DOCX və ya şəkil formatında əlavə sənəd yükləyə bilərsiniz.</p>
+      <form id="upload">
+        <label for="doc">Sənəd</label><input id="doc" type="file" accept=".pdf,.docx,.png,.jpg,.jpeg,.tiff,.bmp" required>
+        <button id="uploadBtn">Sənədi göndər</button><div id="uploadMsg" class="muted" role="status"></div>
+      </form>
+      <div id="docs"></div>
+    </section>
+    <section class="card">
+      <h2>HR-a sual göndər</h2>
+      <p class="muted">Müraciətinizlə bağlı sualınızı yazın. HR cavabı bu səhifədə görünəcək.</p>
+      <form id="question">
+        <label for="message">Mesajınız</label><textarea id="message" rows="3" maxlength="3000" required placeholder="Sualınızı yazın..."></textarea>
+        <button id="sendBtn">Sualı göndər</button><div id="questionMsg" class="muted" role="status"></div>
+      </form>
+      <div id="messages"></div>
+    </section>
+    <section class="card muted">Məlumatlarınızın silinməsi və ya razılığın geri götürülməsi üçün <a href="/my-data.html">Mənim məlumatlarım</a> səhifəsinə keçin. <a href="/privacy.html">Məxfilik qaydaları</a>.</section>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const token=new URLSearchParams(location.search).get("token")||"";
+const fmtSize=n=>n<1024?`${n} B`:n<1048576?`${(n/1024).toFixed(1)} KB`:`${(n/1048576).toFixed(1)} MB`;
+function renderAI(a){
+ if(!a){$("ai").textContent="AI təhlili hələ hazır deyil və ya bu müraciətdə AI emalına razılıq verilməyib. CV HR tərəfindən əl ilə nəzərdən keçirilə bilər.";return}
+ let html=`<p>${esc(a.notice)}</p>`;
+ if(a.summary)html+=`<p><b>Qısa xülasə:</b> ${esc(a.summary)}</p>`;
+ if(a.decision_reason)html+=`<p><b>AI izahı:</b> ${esc(a.decision_reason)}</p>`;
+ if(a.must_have?.length)html+=`<h3>Mütləq tələblər</h3><ul>${a.must_have.map(x=>`<li>${esc(x.criterion)} — ${x.met?"CV-də uyğun dəlil tapılıb":"uyğun dəlil müəyyən edilməyib"}<br><span class="muted">${esc(x.evidence)}</span></li>`).join("")}</ul>`;
+ if(a.scores?.length)html+=`<h3>Qiymətləndirilən meyarlar</h3><ul>${a.scores.map(x=>`<li>${esc(x.criterion)}: ${esc(x.score)} / ${esc(x.max)}<br><span class="muted">${esc(x.reason)}</span></li>`).join("")}</ul>`;
+ $("ai").innerHTML=html;
+}
+function renderDocs(docs){
+ $("docs").innerHTML=docs.length?`<h3>Göndərilmiş sənədlər</h3>${docs.map(d=>`<div class="item"><a href="/api/public/portal/${encodeURIComponent(token)}/documents/${d.id}">${esc(d.filename)}</a><div class="docmeta">${fmtSize(d.size_bytes)} · ${esc(d.uploaded_at)}</div></div>`).join("")}`:"<p class='muted'>Hələ əlavə sənəd göndərilməyib.</p>";
+}
+function renderMessages(items){
+ $("messages").innerHTML=items.length?items.map(m=>`<div class="item"><b>Sualınız</b><p>${esc(m.body)}</p><div class="docmeta">${esc(m.created_at)}</div>${m.answer?`<div class="notice"><b>HR cavabı</b><p>${esc(m.answer)}</p><div class="docmeta">${esc(m.answered_at||"")}</div></div>`:"<p class='muted'>HR cavabı gözlənilir.</p>"}</div>`).join(""):"<p class='muted'>Hələ mesaj yoxdur.</p>";
+}
+async function load(){
+ if(!token){$("loading").classList.add("hidden");$("bad").classList.remove("hidden");return}
+ try{
+  const r=await fetch("/api/public/portal/"+encodeURIComponent(token));if(!r.ok)throw 0;const j=await r.json();
+  $("vac").textContent=j.vacancy;$("upd").textContent=j.updated;
+  const ic={done:"✅",current:"🔵",todo:"⚪"};
+  $("steps").innerHTML=j.steps.map(s=>`<li style="${s.state==="current"?"font-weight:600":""}${s.state==="todo"?";opacity:.55":""}">${ic[s.state]} ${esc(s.label)}</li>`).join("");
+  $("closed").classList.toggle("hidden",!j.closed);
+  if(j.schedule){const s=j.schedule;$("sch").classList.remove("hidden");$("sch").innerHTML=s.status==="open"?`<p><a href="${esc(s.link)}"><b>Müsahibə vaxtını seçin</b></a></p>`:`<p><b>Müsahibə:</b> ${esc(s.when)}${s.location?"<br>"+esc(s.location):""}</p>`}
+  renderAI(j.ai_explanation);renderDocs(j.documents||[]);renderMessages(j.messages||[]);
+  $("loading").classList.add("hidden");$("portal").classList.remove("hidden");
+ }catch(e){$("loading").classList.add("hidden");$("bad").classList.remove("hidden")}
+}
+$("upload").onsubmit=async e=>{
+ e.preventDefault();$("uploadBtn").disabled=true;$("uploadMsg").textContent="Göndərilir...";
+ const fd=new FormData();fd.append("file",$("doc").files[0]);
+ try{const r=await fetch(`/api/public/portal/${encodeURIComponent(token)}/documents`,{method:"POST",body:fd});const j=await r.json();if(!r.ok)throw Error(j.detail||"Xəta");
+ $("uploadMsg").textContent="Sənəd qəbul edildi.";$("uploadMsg").className="ok";$("doc").value="";await load();
+ }catch(err){$("uploadMsg").textContent=err.message;$("uploadMsg").className="err"}finally{$("uploadBtn").disabled=false}
+};
+$("question").onsubmit=async e=>{
+ e.preventDefault();$("sendBtn").disabled=true;$("questionMsg").textContent="Göndərilir...";
+ try{const r=await fetch(`/api/public/portal/${encodeURIComponent(token)}/messages`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:$("message").value})});const j=await r.json();if(!r.ok)throw Error(j.detail||"Xəta");
+ $("message").value="";$("questionMsg").textContent="Sualınız HR-a göndərildi.";$("questionMsg").className="ok";await load();
+ }catch(err){$("questionMsg").textContent=err.message;$("questionMsg").className="err"}finally{$("sendBtn").disabled=false}
+};
+load();
+</script>
+</body></html>

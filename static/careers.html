@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Açıq vakansiyalar və iş imkanları. Uyğun vakansiyanı seçin və CV-nizi göndərin.">
+<meta name="robots" content="index,follow">
+<title>Açıq vakansiyalar — Karyera</title>
+<style>
+:root{--bg:#f3f5f8;--panel:#fff;--ink:#17212b;--muted:#647184;--line:#dce2e9;--accent:#2457c5;--soft:#edf3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",Arial,sans-serif}
+header{background:#172b4d;color:#fff;padding:32px 20px}header>div,main,footer{max-width:920px;margin:0 auto}header .brand{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:10px 0}header p{margin:0;color:#d9e3f2;max-width:650px}
+main{padding:30px 18px 50px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.muted{color:var(--muted)}.count{font-size:13px;color:var(--muted)}
+.hidden{display:none}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;display:flex;flex-direction:column;min-height:210px;box-shadow:0 4px 16px #172b4d0a}.card h2{font-size:20px;line-height:1.25;margin:0 0 10px}.desc{color:var(--muted);white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;flex:1}.date{font-size:12px;color:var(--muted);margin:14px 0 10px}.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:var(--accent);color:#fff;border-radius:7px;padding:10px 15px;font-weight:600;width:max-content}.btn:hover{filter:brightness(.94)}.empty,.error,.loading{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px;color:var(--muted)}.error{color:#a12d2d}footer{padding:0 18px 30px;color:var(--muted);font-size:12px}a:focus-visible{outline:3px solid #83aaff;outline-offset:3px}
+</style>
+</head>
+<body>
+<header><div><div class="brand" id="company">Karyera</div><h1>Açıq vakansiyalar</h1><p>Komandamıza qoşulmaq üçün uyğun iş imkanını seçin. Vakansiyanın şərtləri ilə tanış olun və CV-nizi göndərin.</p></div></header>
+<main>
+  <div class="topline"><b>İş imkanları</b><span class="count" id="count"></span></div>
+  <div id="state" class="loading" role="status">Vakansiyalar yüklənir...</div>
+  <div id="list" class="list"></div>
+</main>
+<footer>Şəxsi məlumatların işlənməsi barədə ətraflı məlumat üçün <a href="/privacy.html">məxfilik qaydaları</a> ilə tanış olun.</footer>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{if(!s)return '';const d=new Date(String(s).replace(' ','T')+'Z');return Number.isNaN(d.getTime())?'':d.toLocaleDateString('az-AZ')};
+(async()=>{
+  try{
+    const r=await fetch('/api/public/vacancies',{headers:{'Accept':'application/json'}});
+    if(!r.ok)throw new Error('Vakansiyaları yükləmək mümkün olmadı. Bir az sonra yenidən cəhd edin.');
+    const data=await r.json(),items=data.vacancies||[];
+    document.title=(data.company_name||'Karyera')+' — Açıq vakansiyalar';
+    document.getElementById('company').textContent=data.company_name||'Karyera';
+    document.getElementById('count').textContent=items.length?`${items.length} aktiv vakansiya`:'';
+    const state=document.getElementById('state');state.classList.add('hidden');
+    if(!items.length){state.classList.remove('hidden');state.className='empty';state.textContent='Hazırda dərc edilmiş açıq vakansiya yoxdur. Yeni imkanlar üçün səhifəni sonra yenidən yoxlayın.';return;}
+    document.getElementById('list').innerHTML=items.map(v=>`<article class="card"><h2>${esc(v.title)}</h2><div class="desc">${esc(v.description||'Vakansiya haqqında ətraflı məlumat üçün müraciət səhifəsinə keçin.')}</div><div class="date">${fmt(v.created_at)?'Yayımlanıb: '+fmt(v.created_at):''}</div><a class="btn" href="/apply.html?t=${encodeURIComponent(v.token)}">Vakansiyaya müraciət et</a></article>`).join('');
+  }catch(e){const state=document.getElementById('state');state.className='error';state.textContent=e.message||'Xəta baş verdi';}
+})();
+</script>
+</body>
+</html>

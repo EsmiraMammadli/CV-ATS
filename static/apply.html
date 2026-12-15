@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Müraciət</title>
+<style>
+:root{--bg:#edf0f4;--panel:#fff;--ink:#17212b;--muted:#5d6a79;--line:#d8dfe7;--accent:#2457c5;--ok:#1f7a55;--ok-soft:#dbf1e6;--bad:#b3372f}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:15px}
+main{max-width:640px;margin:0 auto;padding:32px 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px}
+h1{margin:0 0 4px;font-size:24px}
+.muted{color:var(--muted)}
+.desc{white-space:pre-wrap;margin:16px 0;padding:12px 14px;background:#f6f8fa;border-radius:8px;max-height:260px;overflow:auto;font-size:14px}
+label.consent{display:flex;gap:10px;align-items:flex-start;margin:16px 0;font-size:14px}
+label.consent input{margin-top:4px}
+input[type=file]{display:block;width:100%;padding:10px;border:1px dashed var(--line);border-radius:8px;background:#fff}
+button{margin-top:8px;cursor:pointer;border:0;border-radius:6px;padding:11px 20px;background:var(--accent);color:#fff;font:inherit;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.err{color:var(--bad);margin-top:10px;font-size:14px}
+.done{background:var(--ok-soft);color:var(--ok);padding:14px 16px;border-radius:8px;font-weight:600}
+.hidden{display:none}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <div id="loading" class="muted">Yüklənir...</div>
+    <div id="closed" class="hidden"><h1>Müraciət linki aktiv deyil</h1><p class="muted">Bu vakansiya üçün müraciət qəbulu bağlanıb və ya link yanlışdır.</p></div>
+    <form id="form" class="hidden">
+      <a href="/careers.html" class="muted" style="font-size:13px">← Bütün vakansiyalara qayıt</a>
+      <h1 id="title"></h1>
+      <div class="muted">Müraciət üçün CV-nizi yükləyin</div>
+      <div id="desc" class="desc hidden"></div>
+      <label for="file"><b>CV faylı</b> <span class="muted" id="hint"></span></label>
+      <input type="file" id="file" accept=".pdf,.docx,.png,.jpg,.jpeg,.tiff,.bmp" required>
+      <label class="consent"><input type="checkbox" id="consent" required>
+        <span>CV-mdə olan şəxsi məlumatların (ad, əlaqə, təcrübə və s.) bu vakansiya üzrə işə qəbul məqsədilə işlənməsinə razıyam. Məlumatlarım <b id="days">məhdud müddət</b> saxlanılır və sonra silinir. Tam qaydalar: <a href="/privacy.html" target="_blank" rel="noopener">məxfilik qaydaları</a>.</span></label>
+      <label class="consent"><input type="checkbox" id="crossborder">
+        <span><b>İstəyə bağlı AI emalı və xaricə ötürmə razılığı:</b> CV məlumatlarımın ilkin təhlil üçün Google Gemini və lazım gəldikdə Microsoft Azure kimi xidmət təminatçılarına ötürülməsinə razıyam. Bu xidmətlər məlumatı Azərbaycan xaricində emal edə bilər. Seçməsəm, müraciətim qəbul olunur və CV HR tərəfindən əl ilə nəzərdən keçirilir.</span></label>
+      <label class="consent"><input type="checkbox" id="talent">
+        <span><b>İstəyə bağlı:</b> CV-min gələcəkdə açılacaq uyğun vakansiyalar üçün də <b id="tdays">məhdud müddət</b> saxlanılmasına razıyam. Bunu seçməsəniz, müraciətinizə təsir etmir. Razılığı istədiyiniz vaxt <a href="/my-data.html" target="_blank" rel="noopener">buradan</a> geri götürə bilərsiniz.</span></label>
+      <button id="btn" type="submit">Müraciət et</button>
+      <div class="err" id="err" role="alert"></div>
+    </form>
+    <div id="ok" class="hidden"><div class="done">Müraciətiniz qəbul olundu. Təşəkkür edirik!</div>
+      <p class="muted" id="portalText">Müraciətinizin statusunu izləmək üçün portal linki:</p>
+      <p><a id="portalLink" href="#" rel="noopener">Namizəd portalını aç</a></p>
+      <p class="muted">Qərarı insan verir; sistem namizədi avtomatik rədd etmir. Məlumatlarınızı silmək istəsəniz: <a href="/my-data.html">buradan</a>.</p></div>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const token=new URLSearchParams(location.search).get('t')||'';
+(async()=>{
+  try{
+    const r=await fetch('/api/public/vacancy/'+encodeURIComponent(token));
+    $('loading').classList.add('hidden');
+    if(!r.ok){$('closed').classList.remove('hidden');return}
+    const v=await r.json();
+    document.title=v.title+' — müraciət';
+    $('title').textContent=v.title;
+    if(v.description.trim()){$('desc').textContent=v.description;$('desc').classList.remove('hidden')}
+    $('hint').textContent=`(PDF, DOCX, şəkil; ən çoxu ${v.max_mb} MB)`;
+    if(v.retention_days) $('days').textContent=`${v.retention_days} gün`;
+    if(v.talent_days) $('tdays').textContent=`${v.talent_days} gün`;
+    $('form').classList.remove('hidden');
+  }catch(e){$('loading').textContent='Serverə qoşulmaq alınmadı. Bir az sonra yenidən cəhd edin.'}
+})();
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  $('err').textContent='';$('btn').disabled=true;
+  const fd=new FormData();fd.append('file',$('file').files[0]);fd.append('consent',$('consent').checked?'1':'');fd.append('talent',$('talent').checked?'1':'');fd.append('crossborder',$('crossborder').checked?'1':'');
+  try{
+    const r=await fetch('/api/public/apply/'+encodeURIComponent(token),{method:'POST',body:fd});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.detail||'Xəta baş verdi')}
+    const j=await r.json();
+    if(j.portal_url){$('portalLink').href=j.portal_url;$('portalLink').classList.remove('hidden')}
+    else{$('portalLink').classList.add('hidden');$('portalText').textContent='Müraciətiniz qəbul olundu. Əvvəlki müraciətiniz varsa, mövcud portal linkindən istifadə edin; əks halda HR ilə əlaqə saxlayın.'}
+    if(j.manual_review)$('portalText').textContent='Xarici AI emalına razılıq vermədiyiniz üçün CV HR tərəfindən əl ilə nəzərdən keçiriləcək. Statusu portalda izləyə bilərsiniz:';
+    $('form').classList.add('hidden');$('ok').classList.remove('hidden');
+  }catch(err){$('err').textContent=err.message;$('btn').disabled=false}
+};
+</script>
+</body>
+</html>

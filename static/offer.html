@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>İş təklifi</title>
+<style>
+:root{--bg:#edf0f4;--panel:#fff;--ink:#17212b;--muted:#5d6a79;--line:#d8dfe7;--accent:#2457c5;--ok:#1f7a55;--bad:#b3372f}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+main{max-width:500px;margin:0 auto;padding:40px 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px}
+h1{font-size:22px;margin:0 0 12px}
+.muted{color:var(--muted)}
+.detail{padding:14px;background:#f5f7fa;border-radius:8px;margin:16px 0}
+.detail p{margin:7px 0}
+button{margin:8px 8px 0 0;cursor:pointer;border:0;border-radius:6px;padding:11px 18px;background:var(--ok);color:#fff;font:inherit;font-weight:600}
+button.no{background:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.done{padding:14px;background:#dbf1e6;color:var(--ok);border-radius:8px;font-weight:600;margin-top:14px}
+.err{color:var(--bad);margin-top:12px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main><div class="card">
+<section id="loading" class="muted">Yüklənir...</section>
+<section id="offer" class="hidden">
+<h1 id="heading">İş təklifi</h1>
+<p id="intro"></p>
+<div class="detail">
+<p><b id="vacancy-label">Vakansiya:</b> <span id="vacancy"></span></p>
+<p><b id="date-label">Tarix/saat:</b> <span id="when"></span></p>
+<p><b id="location-label">Ünvan:</b> <span id="location"></span></p>
+<p><b id="deadline-label">Cavab üçün son tarix:</b> <span id="deadline"></span></p>
+</div>
+<p id="question"></p>
+<button id="accept" type="button">Təklifi qəbul edirəm</button>
+<button id="decline" class="no" type="button">İmtina edirəm</button>
+<p id="error" class="err" role="alert"></p>
+</section>
+<section id="done" class="hidden">
+<h1 id="done-heading"></h1>
+<p id="done-text"></p>
+</section>
+<section id="bad" class="hidden">
+<h1 id="bad-heading">Link aktiv deyil</h1>
+<p id="bad-text">Bu link etibarsızdır, müddəti bitib və ya artıq istifadə olunub. HR komandası ilə əlaqə saxlayın.</p>
+</section>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const token=new URLSearchParams(location.search).get("token");
+let lang="az";
+const words={
+ az:{
+  heading:"İş təklifi",intro:"Salam! Müsahibədən uğurla keçdiyiniz üçün sizi təbrik edirik. Sizə aşağıdakı iş təklifini təqdim edirik.",
+  vacancy:"Vakansiya:",date:"Tarix/saat:",location:"Ünvan:",deadline:"Cavab üçün son tarix:",
+  question:"Xahiş edirik, təkliflə bağlı qərarınızı bildirin.",
+  accept:"Təklifi qəbul edirəm",decline:"İmtina edirəm",
+  accepted:"Təklif qəbul edildi",acceptedText:"Cavabınız HR komandasına göndərildi. Təşəkkür edirik!",
+  declined:"Təklifdən imtina edildi",declinedText:"Cavabınız HR komandasına göndərildi. Vaxt ayırdığınız üçün təşəkkür edirik!",
+  expired:"Cavab müddəti bitib",used:"Bu təklif linki artıq istifadə olunub və ya aktiv deyil.",
+  invalid:"Link etibarsızdır",error:"Cavab göndərilə bilmədi. Bir daha yoxlayın."
+ },
+ en:{
+  heading:"Job offer",intro:"Hello! Congratulations on successfully passing the interview. We are pleased to present you with the following job offer.",
+  vacancy:"Position:",date:"Date/time:",location:"Location:",deadline:"Response deadline:",
+  question:"Please let us know your decision regarding this offer.",
+  accept:"Accept offer",decline:"Decline offer",
+  accepted:"Offer accepted",acceptedText:"Your response has been sent to the HR team. Thank you!",
+  declined:"Offer declined",declinedText:"Your response has been sent to the HR team. Thank you for your time!",
+  expired:"Response deadline has passed",used:"This offer link has already been used or is no longer active.",
+  invalid:"Invalid link",error:"Your response could not be sent. Please try again."
+ }
+};
+function show(id){["loading","offer","done","bad"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function text(id,value){$(id).textContent=value??""}
+function applyLanguage(){
+ const w=words[lang];
+ document.documentElement.lang=lang;
+ text("heading",w.heading);text("intro",w.intro);
+ text("vacancy-label",w.vacancy);text("date-label",w.date);
+ text("location-label",w.location);text("deadline-label",w.deadline);
+ text("question",w.question);text("accept",w.accept);text("decline",w.decline);
+}
+function inactive(status){
+ const w=words[lang];
+ text("bad-heading",status==="expired"?w.expired:w.invalid);
+ text("bad-text",w.used);show("bad");
+}
+async function respond(answer){
+ $("accept").disabled=true;$("decline").disabled=true;text("error","");
+ try{
+  const r=await fetch("/api/public/offer/"+encodeURIComponent(token)+"/respond",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({response:answer})
+  });
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){
+   if(r.status===409){inactive("used");return}
+   throw new Error(j.detail||words[lang].error);
+  }
+  const w=words[lang];
+  text("done-heading",answer==="accept"?w.accepted:w.declined);
+  text("done-text",answer==="accept"?w.acceptedText:w.declinedText);
+  show("done");
+ }catch(e){
+  text("error",e.message||words[lang].error);
+  $("accept").disabled=false;$("decline").disabled=false;
+ }
+}
+async function load(){
+ if(!token){show("bad");return}
+ try{
+  const r=await fetch("/api/public/offer/"+encodeURIComponent(token));
+  if(!r.ok)throw new Error("invalid");
+  const j=await r.json();
+  lang=j.lang==="en"?"en":"az";
+  applyLanguage();
+  if(j.status!=="pending"){inactive(j.status);return}
+  text("vacancy",j.vacancy);text("when",j.offer_when);
+  text("location",j.offer_location);text("deadline",j.deadline_at);
+  $("accept").onclick=()=>respond("accept");
+  $("decline").onclick=()=>respond("decline");
+  show("offer");
+ }catch(e){lang="az";applyLanguage();show("bad")}
+}
+load();
+</script>
+</body>
+</html>

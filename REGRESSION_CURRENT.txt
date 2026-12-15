@@ -1,0 +1,27 @@
+........................................................................ [ 30%]
+........................................................................ [ 60%]
+........................................................................ [ 90%]
+.......................                                                  [100%]
+=============================== warnings summary ===============================
+tests/test_app.py::test_schedule_slots_booking_and_ics
+tests/test_app.py::test_schedule_slots_booking_and_ics
+tests/test_app.py::test_schedule_slots_booking_and_ics
+tests/test_app.py::test_schedule_slots_booking_and_ics
+tests/test_app.py::test_schedule_slots_booking_and_ics
+  /tmp/atscheck/cv-ats-final/tests/test_app.py:659: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    f = lambda d: (datetime.utcnow() + timedelta(days=d, hours=4)).strftime("%Y-%m-%dT%H:00")  # noqa: E731
+
+tests/test_app.py::test_candidate_can_decline_single_interview_time_and_hr_is_notified
+  /tmp/atscheck/cv-ats-final/tests/test_app.py:1061: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    future = (datetime.utcnow() + timedelta(days=3, hours=4)).strftime("%Y-%m-%dT%H:00")
+
+tests/test_app.py::test_hr_can_propose_new_interview_time_after_candidate_declines
+  /tmp/atscheck/cv-ats-final/tests/test_app.py:1277: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    datetime.utcnow() + timedelta(days=3, hours=4)
+
+tests/test_app.py::test_hr_can_propose_new_interview_time_after_candidate_declines
+  /tmp/atscheck/cv-ats-final/tests/test_app.py:1296: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    datetime.utcnow() + timedelta(days=5, hours=4)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+239 passed, 8 warnings in 59.46s

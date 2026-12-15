@@ -1,0 +1,112 @@
+# Domen + avtomatik HTTPS (Caddy, Let's Encrypt) ilə işə salmaq:
+#   1) DNS-də domenin A qeydini bu serverin IP-sinə yönəldin, 80 və 443 portlarını açın
+#   2) .env faylında DOMAIN, ADMIN_PASSWORD, PUBLIC_BASE_URL=https://<DOMAIN> və açarları doldurun
+#   3) ./deploy.sh
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      AUTO_INTERVIEW_STAGE: ${AUTO_INTERVIEW_STAGE:-1}
+      CHECK_INTERVIEW_CALENDAR: ${CHECK_INTERVIEW_CALENDAR:-1}
+      AUTO_INTERVIEW_MAIL: ${AUTO_INTERVIEW_MAIL:-1}
+      PANEL_ONLY_CV: ${PANEL_ONLY_CV:-1}
+      DB_PATH: /data/ats.db
+      DATABASE_URL: ${DATABASE_URL:-}
+      QUEUE_BACKEND: ${QUEUE_BACKEND:-thread}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      RQ_QUEUE_NAME: ${RQ_QUEUE_NAME:-cvats}
+      UPLOAD_DIR: /data/uploads
+      BACKUP_DIR: /backups
+      COOKIE_SECURE: "1"   # HTTPS arxasındayıq
+      TRUST_PROXY: "1"     # Caddy-nin göndərdiyi real IP oxunsun (rate limit üçün)
+    volumes:
+      - ats-data:/data
+      - ats-backups:/backups
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4).status == 200 else 1)"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+      start_period: 20s
+
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cvats}
+      POSTGRES_USER: ${POSTGRES_USER:-cvats}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cvats} -d ${POSTGRES_DB:-cvats}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    profiles: ["queue"]
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  worker:
+    build: .
+    profiles: ["queue"]
+    restart: unless-stopped
+    command: ["python", "queue_worker.py"]
+    env_file: .env
+    environment:
+      AUTO_INTERVIEW_STAGE: ${AUTO_INTERVIEW_STAGE:-1}
+      CHECK_INTERVIEW_CALENDAR: ${CHECK_INTERVIEW_CALENDAR:-1}
+      AUTO_INTERVIEW_MAIL: ${AUTO_INTERVIEW_MAIL:-1}
+      PANEL_ONLY_CV: ${PANEL_ONLY_CV:-1}
+      DB_PATH: /data/ats.db
+      DATABASE_URL: ${DATABASE_URL:-}
+      QUEUE_BACKEND: redis
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      RQ_QUEUE_NAME: ${RQ_QUEUE_NAME:-cvats}
+      UPLOAD_DIR: /data/uploads
+      BACKUP_DIR: /backups
+      CVATS_QUEUE_WORKER: "1"
+    volumes:
+      - ats-data:/data
+      - ats-backups:/backups
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?DOMAIN .env-də yazılmalıdır}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  ats-data:
+  ats-backups:
+  postgres-data:
+  redis-data:
+  caddy-data:
+  caddy-config:

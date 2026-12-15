@@ -1,0 +1,11 @@
+{
+	auto_https disable_redirects
+	skip_install_trust
+}
+{$DOMAIN} {
+	tls internal
+	request_body {
+		max_size 70MB
+	}
+	reverse_proxy app:8000
+}

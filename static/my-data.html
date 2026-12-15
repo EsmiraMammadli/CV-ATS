@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Məlumatlarım</title>
+<style>
+:root{--bg:#edf0f4;--panel:#fff;--ink:#17212b;--muted:#5d6a79;--line:#d8dfe7;--accent:#2457c5;--ok:#1f7a55;--ok-soft:#dbf1e6;--bad:#b3372f}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI","Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:15px}
+main{max-width:600px;margin:0 auto;padding:32px 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:24px}
+h1{margin:0 0 6px;font-size:23px}
+.muted{color:var(--muted)}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input[type=email],select{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;font:inherit}
+button{margin-top:16px;cursor:pointer;border:0;border-radius:6px;padding:11px 20px;background:var(--accent);color:#fff;font:inherit;font-weight:600}
+button.danger{background:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.err{color:var(--bad);margin-top:10px;font-size:14px}
+.done{background:var(--ok-soft);color:var(--ok);padding:14px 16px;border-radius:8px;font-weight:600;margin-top:12px}
+.hp{position:absolute;left:-9999px;height:0;width:0;overflow:hidden}
+.hidden{display:none}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main><div class="card">
+
+  <section id="request">
+    <h1>Məlumatlarım</h1>
+    <p class="muted">CV müraciətiniz zamanı bizə verdiyiniz məlumatların surətini və ya düzəlişini tələb edə, işlənməyə etiraz edə, məlumatları silə və razılıqları geri götürə bilərsiniz.</p>
+    <form id="rform">
+      <label for="kind">Nə etmək istəyirsiniz?</label>
+      <select id="kind">
+        <option value="delete">Bütün məlumatlarımı sil</option>
+        <option value="withdraw_talent">Yalnız gələcək vakansiyalar üçün saxlanılma razılığımı geri götür</option>
+        <option value="withdraw_ai">Xarici AI xidmətlərinə gələcək məlumat ötürülməsinə razılığımı geri götür</option>
+        <option value="access">Məlumatlarımın surətini / onlara baxışı tələb et</option>
+        <option value="rectify">Məlumatlarımda düzəliş tələb et</option>
+        <option value="object">Məlumatlarımın işlənməsinə etiraz et</option>
+      </select>
+      <label for="email">Müraciət zamanı istifadə etdiyiniz email</label>
+      <input type="email" id="email" required autocomplete="email" placeholder="ad@example.com">
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" id="website" tabindex="-1" autocomplete="off"></label></div>
+      <button id="rbtn" type="submit">Tələb göndər</button>
+      <div class="err" id="rerr" role="alert"></div>
+    </form>
+    <div id="rdone" class="hidden">
+      <div class="done">Tələbiniz qəbul olundu.</div>
+      <p>Bu email ünvanı ilə müraciət tapılsa, ünvana təsdiq linki göndəriləcək. Link 24 saat etibarlıdır. Silmə və razılıqdan imtina təsdiqdən sonra icra olunur; məlumatlara baxış, düzəliş və etiraz sorğuları isə email təsdiqindən sonra HR komandasına yönləndirilir. Məktub gəlməsə, spam qovluğuna baxın və ya HR ilə əlaqə saxlayın.</p>
+    </div>
+    <p class="muted" style="margin-top:18px"><a href="/privacy.html">Məxfilik qaydaları</a></p>
+  </section>
+
+  <section id="confirm" class="hidden">
+    <h1 id="ctitle">Tələbi təsdiqləyin</h1>
+    <p class="muted">Aşağıdakı düyməyə basanda tələb icra olunur və geri qaytarıla bilməz.</p>
+    <button id="cbtn" class="danger">Təsdiqləyirəm</button>
+    <div class="err" id="cerr" role="alert"></div>
+    <div id="cdone" class="done hidden"></div>
+  </section>
+
+  <section id="consent" class="hidden">
+    <h1>Gələcək vakansiyalar üçün CV saxlanılması</h1>
+    <p id="cinfo" class="muted"></p>
+    <p>Razılıq versəniz, CV-niz <b id="cdays"></b> gün ərzində gələcəkdə açılacaq uyğun vakansiyalar üçün də nəzərdən keçirilə bilər. Razılıq verməsəniz, heç nə dəyişmir. Razılığı istədiyiniz vaxt <a href="/my-data.html">bu səhifədən</a> geri götürə bilərsiniz.</p>
+    <button id="okbtn">Razıyam</button>
+    <div class="err" id="oerr" role="alert"></div>
+    <div id="odone" class="done hidden"></div>
+  </section>
+
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const q=new URLSearchParams(location.search);
+const confirmTok=q.get('confirm'),consentTok=q.get('consent');
+async function post(url,body){
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.detail||'Xəta baş verdi');
+  return j;
+}
+if(confirmTok){
+  $('request').classList.add('hidden');$('confirm').classList.remove('hidden');
+  $('cbtn').onclick=async()=>{
+    $('cbtn').disabled=true;$('cerr').textContent='';
+    try{
+      const j=await post('/api/public/privacy/confirm',{token:confirmTok});
+      $('cbtn').classList.add('hidden');
+      $('cdone').textContent=j.kind==='delete'?'Məlumatlarınız silindi.':j.kind==='withdraw_ai'?'Xarici AI xidmətlərinə gələcək ötürmə dayandırıldı.':j.manual?'Sorğunuz HR komandasına yönləndirildi; şəxsiyyətiniz yoxlanıldıqdan sonra cavab veriləcək.':'Razılığınız geri götürüldü.';
+      $('cdone').classList.remove('hidden');
+    }catch(e){$('cerr').textContent=e.message;$('cbtn').disabled=false}
+  };
+}else if(consentTok){
+  $('request').classList.add('hidden');$('consent').classList.remove('hidden');
+  (async()=>{
+    try{
+      const r=await fetch('/api/public/talent-consent/'+encodeURIComponent(consentTok));
+      if(!r.ok) throw new Error('Link etibarsızdır və ya vaxtı keçib');
+      const j=await r.json();
+      $('cinfo').textContent='Vakansiya: '+j.vacancy;$('cdays').textContent=j.days;
+      if(j.already){$('okbtn').classList.add('hidden');$('odone').textContent='Razılıq artıq verilib.';$('odone').classList.remove('hidden')}
+    }catch(e){$('okbtn').classList.add('hidden');$('oerr').textContent=e.message}
+  })();
+  $('okbtn').onclick=async()=>{
+    $('okbtn').disabled=true;$('oerr').textContent='';
+    try{
+      await post('/api/public/talent-consent/'+encodeURIComponent(consentTok));
+      $('okbtn').classList.add('hidden');$('odone').textContent='Təşəkkür edirik. Razılığınız qeyd olundu.';$('odone').classList.remove('hidden');
+    }catch(e){$('oerr').textContent=e.message;$('okbtn').disabled=false}
+  };
+}else{
+  $('rform').onsubmit=async e=>{
+    e.preventDefault();$('rerr').textContent='';$('rbtn').disabled=true;
+    try{
+      await post('/api/public/privacy/request',{kind:$('kind').value,email:$('email').value,website:$('website').value});
+      $('rform').classList.add('hidden');$('rdone').classList.remove('hidden');
+    }catch(err){$('rerr').textContent=err.message;$('rbtn').disabled=false}
+  };
+}
+</script>
+</body>
+</html>

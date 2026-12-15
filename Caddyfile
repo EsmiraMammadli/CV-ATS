@@ -1,0 +1,12 @@
+{$DOMAIN} {
+	encode gzip
+	# CV faylları və ZIP idxalı üçün yükləmə limiti (tətbiqdəki MAX_ZIP_MB ilə uyğun)
+	request_body {
+		max_size 70MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy app:8000
+}
