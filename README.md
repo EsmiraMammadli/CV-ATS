@@ -1,131 +1,80 @@
-# 🫁 Chest X-Ray Diagnostic Platform
+# CV ATS — işə qəbul üçün namizəd izləmə sistemi
 
-A multi-label pathology detection system for chest X-rays, built on the **NIH ChestX-ray14** dataset. The project trains and compares two CNN backbones — **MobileNetV2** and **EfficientNetB3** — and ships as an interactive **Streamlit** dashboard for exploring model performance and running inference on new scans, complete with Grad-CAM explainability and uncertainty-based review flags.
+HR komandası üçün açıq mənbəli **Applicant Tracking System**. CV-ləri qəbul edir, vakansiya meyarlarına görə təhlil edir, müsahibələri təqvimlə planlaşdırır və namizədi müraciətdən işə qəbula qədər izləyir. İnterfeys Azərbaycan dilindədir, namizəd məktubları AZ/EN dillərindədir.
 
-## 📌 Project Overview
+> Sistem yekun qərarı **vermir**: AI yalnız köməkçidir, mərhələ və qərar həmişə HR-dadır.
 
-This project builds a production-style deep learning pipeline for detecting 14 thoracic pathologies from chest X-rays, covering everything from raw image preprocessing to an interactive diagnostic dashboard:
+## Əsas imkanlar
 
-- **Multi-label pathology classification** across 14 findings using transfer learning (MobileNetV2 & EfficientNetB3)
-- **Per-class optimized decision thresholds**, tuned on the validation set to maximize F1 rather than a flat 0.5 cutoff
-- **Weighted binary cross-entropy** to handle heavy class imbalance
-- **MC Dropout uncertainty estimation** — stochastic forward passes flag low-confidence predictions for manual review
-- **Grad-CAM explainability** — visual heatmaps showing which image regions drove each prediction
-- **Model Performance Dashboard** — ROC/PR curves, macro & per-class metrics, side-by-side model comparison
+**CV və namizədlər**
+- PDF/DOCX CV yükləmə (tək, toplu, ZIP, email qutusundan), ictimai karyera səhifəsi və müraciət forması
+- Gemini ilə CV təhlili və meyarlar üzrə bal (yalnız namizədin xarici AI razılığı ilə), skan CV üçün Azure OCR
+- Təkrar müraciətlərin aşkarlanması, talent pool, hesabatlar
+- **Səbət**: silinən namizəd 30 gün saxlanılır, seçilmiş/hamısı bərpa və ya həmişəlik silinə bilər
 
-## 🗂️ Project Structure
+**Müsahibə və təqvim**
+- Google Calendar və Outlook inteqrasiyası, iş saatı və nahar fasiləsi nəzərə alınmaqla avtomatik boş vaxt
+- Namizəd linkdən "Uyğundur" deyir və ya bir dəfə boş vaxtlarını yazır — sistem qeydi oxuyub ilk uyğun vaxtı təsdiqləyir
+- **Panel müsahibə** (bir neçə müsahibəçi), HR-lar arasında bölgü (növbə ilə, ən az yüklü, ən tez boş)
+- **Bir ümumi şirkət təqvimi** rejimi: paralel müsahibələr, müsahibəçilər hadisəyə dəvət olunur
+- Təqvimdən əl ilə silinən müsahibənin avtomatik "Ləğv edilib" statusu
+- Scorecard, suallar üzrə qiymət və şərh, birləşmiş yekun bal; təklif (offer) və işə qəbul təsdiqi
 
-```
-Div_Final/
-│
-├── notebooks/
-│   ├── Div_Final_Xray.ipynb           # Main training & experimentation notebook
-│   └── Div_Final_Xray - Copy.ipynb
-│
-├── Home.py                             # Streamlit entry point
-├── utils.py                            # Preprocessing, model loading, inference, Grad-CAM
-│
-├── pages/
-│   ├── 1_Model_Performance.py          # 📊 Metrics, ROC/PR curves, model comparison
-│   └── 2_Xray_Analysis.py              # 🔍 Upload & analyze a scan, Grad-CAM overlay
-│
-├── experiments/
-│   ├── chest_mobilenetv2/              # Trained model, thresholds, eval results
-│   └── chest_efficientnetb3/
-│
-├── dataset/
-│   ├── stats.json                      # Normalization stats
-│   └── split_manifest_chest.csv        # Train/val/test split manifest
-│
-├── assets/eda/                         # EDA visualizations (class distribution, co-occurrence)
-└── requirements.txt
-```
+**Namizəd tərəfi**
+- Şəxsi portal: status, sənəd yükləmə, sual vermə; "Mənim məlumatlarım" səhifəsində baxış və silinmə sorğusu
+- Bütün məktublarda portal linki, Bakı vaxtı ilə vaxtlar
 
-## 📓 Notebook Walkthrough
+**Təhlükəsizlik və etibarlılıq**
+- Rollar (admin, HR, viewer), sessiya nəzarəti, giriş limitləri, CSRF və CSP qorunması, audit jurnalı
+- AES-256-GCM ilə şifrəli gündəlik backup, xəta halında təkrar cəhd edən dayanıqlı növbə
+- Release skriptləri: canlı bazanın surətində məşq → deploy → avtomatik geri qaytarma
 
-The main notebook (`notebooks/Div_Final_Xray.ipynb`) is organized into the following sections:
+## Texnologiyalar
 
-**1. 🧹 Data Preparation**
-- Loaded and cleaned the NIH ChestX-ray14 metadata
-- Built the train/val/test split manifest, stratified across the 14 pathology labels
-- Computed normalization statistics (mean/std) for preprocessing
+Python 3.12 · FastAPI · SQLite (WAL) və ya PostgreSQL · vanilla HTML/JS · Docker + Caddy (avtomatik HTTPS) · istəyə görə Redis/RQ
 
-**2. 📊 Exploratory Data Analysis**
-- Positive case counts per pathology (severe class imbalance across findings)
-- Pathology co-occurrence matrix (many scans show multiple simultaneous findings)
+## Lokal işə salmaq
 
-**3. 🤖 Modeling**
-- Two-phase transfer learning: frozen-backbone warm-up, then fine-tuning, for both MobileNetV2 and EfficientNetB3
-- Weighted binary cross-entropy loss to counteract class imbalance
-- `EarlyStopping` (monitored on validation AUC, restoring best weights), `ReduceLROnPlateau`, and `ModelCheckpoint` callbacks during training
-- Per-class threshold optimization on the validation set (maximizing F1 instead of using a flat 0.5 cutoff)
-
-**4. 📈 Evaluation**
-- Macro & per-class AUC, precision, recall, F1
-- Saved `y_true.npy` / `y_probs.npy` per model to power interactive ROC/PR curves in the dashboard
-
-**5. 🔍 Explainability**
-- Grad-CAM implementation over each backbone's final conv layer
-- MC Dropout for per-prediction uncertainty estimates
-
-## 🖥️ Streamlit App Pages
-
-**🏠 Home** (`Home.py`)
-Dataset overview (size, pathology count, trained model status) and EDA visualizations.
-
-**📊 Model Performance** (`pages/1_Model_Performance.py`)
-Macro-averaged metrics per model, per-pathology F1 breakdown, interactive ROC and Precision-Recall curves by pathology.
-
-**🔍 X-Ray Analysis** (`pages/2_Xray_Analysis.py`)
-Upload a chest X-ray → get per-pathology probabilities against tuned thresholds, an uncertainty-based review flag, and a Grad-CAM heatmap overlay for the top finding. Supports single-model or side-by-side dual-model comparison, with a downloadable text report.
-
-## 📊 Models
-
-| Model | Backbone | Notes |
-|---|---|---|
-| MobileNetV2 | Lightweight | Faster inference, smaller footprint |
-| EfficientNetB3 | Higher capacity | Stronger performance, larger model size |
-
-Both models were trained on 224×224 letterboxed inputs with class-weighted loss and per-class optimized thresholds.
-
-## ⚙️ Setup & Running Locally
-
-Running locally means installing and launching the app on your own machine instead of using the deployed Streamlit Cloud link — useful for development, debugging, or running without an internet dependency.
-
-**Prerequisites**
 ```bash
-git clone https://github.com/EsmiraMammadli/Div_Final.git
-cd Div_Final
+python -m venv .venv
+# Windows: .\.venv\Scripts\Activate.ps1     Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env      # ADMIN_PASSWORD yazın; lokal üçün COOKIE_SECURE=0
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-**Run the app**
+Brauzerdə `http://127.0.0.1:8000` — istifadəçi `admin`, parol `.env`-dəki `ADMIN_PASSWORD`.
+Açarlar (Gemini, SMTP, Google/Microsoft) yazılmasa, həmin funksiyalar sadəcə söndürülü qalır.
+
+## Serverdə (Docker + HTTPS)
+
 ```bash
-streamlit run Home.py
+cp .env.production.example .env   # domen, parollar, açarlar
+python scripts/check_config.py .env
+docker compose up -d --build
 ```
-The app will open at `http://localhost:8501`. The `pages/` folder is automatically picked up by Streamlit as multi-page app routes.
 
-**Data**
-The app expects trained model files under `experiments/<model_name>/best_model.keras` and normalization stats at `dataset/stats.json`. If a model isn't present, its page shows a notice instead of failing.
+Mövcud quraşdırmanı yeniləmək üçün: `scripts/prod/preflight.sh` → `rehearse.sh` → `deploy.sh` (problem olsa `rollback.sh`). Ətraflı: [DEPLOY.md](DEPLOY.md), [ROLLBACK-AZ.md](ROLLBACK-AZ.md).
 
-## 🌐 Live Demo
+## Testlər
 
-Streamlit App: [Add your Streamlit Cloud URL here]
+```bash
+pytest -q                     # 357 test
+bash scripts/verify_local.sh  # sintaksis + JS + shell + bütün testlər
+```
 
-## 🛠️ Tech Stack
+Brauzer reqressiyaları (`scripts/browser_*.py`) və daxili təhlükəsizlik sınağı (`scripts/security_selftest.py`) Playwright + Chrome ilə işləyir.
 
-- **Language:** Python 3
-- **Deep Learning:** TensorFlow / Keras
-- **Data:** pandas, numpy
-- **Visualization:** Plotly
-- **Metrics:** scikit-learn
-- **Web App:** Streamlit
-- **Image Processing:** Pillow, matplotlib
+## Sənədlər
 
-## 📁 Dataset
+| Fayl | Mövzu |
+|---|---|
+| [TEXNIKI-README.md](TEXNIKI-README.md) | Bütün funksiyaların ətraflı texniki təsviri |
+| [HR-BOLGU-AZ.md](HR-BOLGU-AZ.md) | HR bölgüsü, ümumi təqvim, panel müsahibə |
+| [TEHLUKESIZLIK-YOXLAMASI-AZ.md](TEHLUKESIZLIK-YOXLAMASI-AZ.md) | Təhlükəsizlik özünü-yoxlaması |
+| [HUQUQI-YOXLAMA-AZ.md](HUQUQI-YOXLAMA-AZ.md) · [LEGAL_COMPLIANCE_AZ.md](LEGAL_COMPLIANCE_AZ.md) | Şəxsi məlumatlar üzrə yoxlama siyahısı |
+| [AI_DECISION_POLICY.md](AI_DECISION_POLICY.md) | AI-nin qərar prosesindəki rolu |
 
-[NIH ChestX-ray14](https://www.kaggle.com/datasets/nih-chest-xrays/data) — 14 thoracic pathology labels extracted from radiology reports.
+## Məxfilik qeydi
 
-## ⚠️ Disclaimer
-
-This project is for educational/research purposes only and is **not** a certified diagnostic tool. Predictions should not be used for real clinical decision-making.
+Repoda heç bir real açar, parol və ya namizəd məlumatı yoxdur. `.env`, baza faylları və yüklənən CV-lər `.gitignore` ilə xaric edilib. `.env*.example` fayllarında yalnız nümunə dəyərlər var. Hüquqi sənədlər məlumat xarakterlidir və hüquqi məsləhət deyil.
